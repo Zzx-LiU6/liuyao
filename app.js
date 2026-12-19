@@ -90,6 +90,16 @@ function closeModal(id) {
     $(id).classList.remove('open');
 }
 
+function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[ch]));
+}
+
 function secureRandom() {
     const arr = new Uint32Array(1);
     crypto.getRandomValues(arr);
@@ -199,12 +209,17 @@ function openHistoryModal() {
     } else {
         let html = '';
         state.history.forEach(item => {
+            const ben = getBenGua(item.types);
+            const dong = getDongYao(item.types);
+            const bian = dong.length > 0
+                ? getBianGua(item.types).name
+                : '静卦';
             html += `
                 <div class="history-item" onclick="restoreHistory(${item.id})">
                     <span class="h-del" onclick="event.stopPropagation();deleteHistory(${item.id})">✕</span>
                     <div class="h-time">${item.time}</div>
-                    <div class="h-question">${item.question}</div>
-                    <div class="h-gua">${item.benGua} → ${item.bianGua} ｜ 动爻：${item.dongYao}</div>
+                    <div class="h-question">${escapeHtml(item.question)}</div>
+                    <div class="h-gua">${ben.name} → ${bian} ｜ 动爻：${dong.map(p => `第${p}爻`).join('、') || '无'}</div>
                 </div>
             `;
         });
@@ -417,8 +432,11 @@ function throwOnce() {
         const yaoType = getYaoType(results[0], results[1], results[2]);
         recordYao(yaoType, results);
         state.isFlipping = false;
-        throwBtn.disabled = false;
-        throwBtn.textContent = '🔄 抛铜钱';
+
+        if (!state.isComplete) {
+            throwBtn.disabled = false;
+            throwBtn.textContent = '🔄 抛铜钱';
+        }
     });
 }
 
@@ -560,10 +578,22 @@ function copyResult() {
         ta.value = text;
         document.body.appendChild(ta);
         ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        showToast('📋 已复制！选择AI平台');
-        $('aiModal').classList.add('open');
+        let success = false;
+
+        try {
+            success = document.execCommand('copy');
+        } catch {
+            success = false;
+        } finally {
+            ta.remove();
+        }
+
+        if (success) {
+            showToast('📋 已复制！选择AI平台');
+            $('aiModal').classList.add('open');
+        } else {
+            showToast('⚠️ 复制失败，请重试');
+        }
     });
 }
 
