@@ -553,6 +553,7 @@ function showResultWithData(question, types, benGua, bianGua, dongPos) {
     }
     $('resultYaoDetail').innerHTML = html;
 
+    stepQ.classList.add('hidden');
     stepC.classList.add('hidden');
     stepR.classList.remove('hidden');
     showToast('🔮 卦象已生成！');
