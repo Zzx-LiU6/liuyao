@@ -103,7 +103,3 @@ cd liuyao
     ├── coin-front.png         # 铜钱正面图片
     └── coin-back.png          # 铜钱反面图片
 ```
-
-## 📄 License
-
-MIT
