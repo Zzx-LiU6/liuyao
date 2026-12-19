@@ -356,7 +356,7 @@ function throwCoinsAnimated(results, callback) {
         coin.style.setProperty('--final-z', randomZ + 'deg');
     });
 
-    const maxDuration = 1050;
+    const maxDuration = 3500;
     setTimeout(() => {
         callback();
     }, maxDuration);
@@ -372,6 +372,7 @@ function startCasting() {
     state.question = q;
     stepQ.classList.add('hidden');
     stepC.classList.remove('hidden');
+    stepR.classList.add('hidden');
     resetCasting();
     showToast('🪙 心念问题，每次点击抛一次');
 }
