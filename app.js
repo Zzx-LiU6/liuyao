@@ -121,8 +121,8 @@ function shuffleArray(arr) {
 function getYaoType(c1, c2, c3) {
     const yang = (c1 ? 1 : 0) + (c2 ? 1 : 0) + (c3 ? 1 : 0);
     if (yang === 3) return '老阳';
-    if (yang === 2) return '少阳';
-    if (yang === 1) return '少阴';
+    if (yang === 2) return '少阴';
+    if (yang === 1) return '少阳';
     return '老阴';
 }
 
