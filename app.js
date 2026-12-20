@@ -34,13 +34,27 @@ const YAO_NAMES = ['初爻', '二爻', '三爻', '四爻', '五爻', '上爻'];
 // ===== 状态 =====
 // ================================================================
 
+const COIN_OBSERVATION_MS = 500;
+const YAO_REVEAL_MS = 700;
+const ANIMATION_GRACE_MS = 1000;
+const COIN_IMAGE_TIMEOUT_MS = 25000;
+const COIN_IMAGE_SOURCES = ['images/coin-front.png', 'images/coin-back.png'];
+
+const coinImageUrls = [null, null];
+let coinImageStatus = 'loading';
+let coinImageAttempt = null;
+
+let activeRound = null;
+let latestCopy = null;
+let castingFocus = null;
 let state = {
     question: '',
+    startedAt: null,
+    legacySavedAt: null,
     mode: 'electronic',
     results: [],
     step: 0,
-    isComplete: false,
-    isFlipping: false,
+    phase: 'idle',
     history: [],
 };
 
@@ -53,11 +67,15 @@ const qInput = $('questionInput');
 const stepQ = $('stepQuestion');
 const stepC = $('stepCasting');
 const stepR = $('stepResult');
+const castingHeading = $('castingHeading');
+const resultHeading = $('resultHeading');
 const stepDisplay = $('stepDisplay');
 const wrapper1 = $('wrapper1');
 const wrapper2 = $('wrapper2');
 const wrapper3 = $('wrapper3');
 const throwBtn = $('throwBtn');
+const coinImageHint = $('coinImageHint');
+const retryCoinImagesBtn = $('retryCoinImages');
 const manualOpts = $('manualOptions');
 const manualHint = $('manualHint');
 const resultHint = $('resultHint');
@@ -86,18 +104,43 @@ function showToast(msg) {
     t._timer = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
-function closeModal(id) {
-    $(id).classList.remove('open');
+function openModal(id, initialFocus, opener = document.activeElement) {
+    const dialog = $(id);
+    if (!dialog.open) {
+        dialog.returnFocusTo = opener;
+        dialog.showModal();
+        dialog.classList.add('open');
+        initialFocus.focus();
+    } else if (!dialog.contains(document.activeElement)) {
+        initialFocus.focus();
+    }
 }
 
-function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, ch => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-    }[ch]));
+function closeModal(id, nextFocus) {
+    const dialog = $(id);
+    if (!dialog.open) return;
+    dialog.classList.remove('open');
+    dialog.close();
+    const target = nextFocus ?? dialog.returnFocusTo;
+    if (target?.isConnected && !target.disabled && !target.closest('.hidden')) {
+        target.focus();
+    }
+    dialog.returnFocusTo = null;
+}
+
+function handleModalKeys(event) {
+    if (event.key !== 'Tab') return;
+    // The native modal makes the background inert. Wrap at either edge.
+    const buttons = event.currentTarget.querySelectorAll('button:not(:disabled)');
+    const first = buttons[0];
+    const last = buttons[buttons.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+    }
 }
 
 function secureRandom() {
@@ -155,14 +198,48 @@ function getDongYao(types) {
     return pos;
 }
 
-function generateResultText(question, benGua, bianGua, dongPos, types) {
+function captureCastingTime() {
+    const now = new Date();
+    return {
+        iso: now.toISOString(),
+        utcOffsetMinutes: -now.getTimezoneOffset(),
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
+    };
+}
+
+function describeCastingTime(startedAt, legacySavedAt) {
+    if (typeof startedAt?.iso === 'string' && Number.isInteger(startedAt.utcOffsetMinutes)) {
+        const { iso, utcOffsetMinutes, timeZone } = startedAt;
+        const timestamp = Date.parse(iso);
+        if (Number.isFinite(timestamp) && new Date(timestamp).toISOString() === iso &&
+            Math.abs(utcOffsetMinutes) < 24 * 60) {
+            // Use the offset captured at the start, even when restored in another zone.
+            const local = new Date(timestamp + utcOffsetMinutes * 60000);
+            if (Number.isFinite(local.getTime())) {
+                const offset = Math.abs(utcOffsetMinutes);
+                const hours = String(Math.floor(offset / 60)).padStart(2, '0');
+                const minutes = String(offset % 60).padStart(2, '0');
+                const zone = typeof timeZone === 'string' && timeZone ? `${timeZone}，` : '';
+                const localText = local.toISOString().split('.')[0].replace('T', ' ');
+                return `起卦时间：${localText}（${zone}UTC${utcOffsetMinutes < 0 ? '-' : '+'}${hours}:${minutes}）`;
+            }
+        }
+    }
+
+    const missing = '原始起卦时间未记录';
+    return typeof legacySavedAt === 'string' && legacySavedAt.trim()
+        ? `${missing}。历史记录时间：${legacySavedAt}（时区未记录）`
+        : missing;
+}
+
+function generateResultText(question, benGua, bianGua, dongPos, types, startedAt, legacySavedAt) {
     const lines = types.map((t, i) => {
         const sym = YAO_TYPES[t].symbol;
         const isDong = YAO_TYPES[t].dong;
         return `${YAO_NAMES[i]}：${sym}${isDong ? '  ✦ 动爻' : ''}`;
     }).reverse().join('\n');
 
-    let text = `【六爻起卦记录】\n\n问题：${question}\n\n`;
+    let text = `【六爻起卦记录】\n\n问题：${question}\n${describeCastingTime(startedAt, legacySavedAt)}\n\n`;
     text += `本卦：${benGua.name}（${benGua.shangGua}上${benGua.xiaGua}下）\n`;
     if (dongPos.length > 0) {
         text += `变卦：${bianGua.name}（${bianGua.shangGua}上${bianGua.xiaGua}下）\n`;
@@ -190,6 +267,7 @@ function saveHistory(question, benGua, bianGua, dongPos, types) {
     const entry = {
         id: Date.now(),
         time: new Date().toLocaleString('zh-CN', { hour12: false }),
+        startedAt: state.startedAt,
         question: question,
         benGua: benGua.name,
         bianGua: dongPos.length > 0 ? bianGua.name : '静卦',
@@ -197,35 +275,57 @@ function saveHistory(question, benGua, bianGua, dongPos, types) {
         guaXiang: `${benGua.shangGua}↑${benGua.xiaGua}↓`,
         types: types,
     };
-    state.history.unshift(entry);
-    if (state.history.length > 30) state.history.pop();
-    localStorage.setItem('liuyaoHistory', JSON.stringify(state.history));
+    const history = [entry, ...state.history].slice(0, 30);
+    try {
+        localStorage.setItem('liuyaoHistory', JSON.stringify(history));
+    } catch {
+        return false;
+    }
+    state.history = history;
+    return true;
 }
 
-function openHistoryModal() {
+function openHistoryModal(opener) {
     const list = $('historyList');
+    const dialog = $('historyModal');
+    list.replaceChildren();
     if (state.history.length === 0) {
-        list.innerHTML = `<div class="history-empty">暂无起卦记录</div>`;
-    } else {
-        let html = '';
-        state.history.forEach(item => {
-            const ben = getBenGua(item.types);
-            const dong = getDongYao(item.types);
-            const bian = dong.length > 0
-                ? getBianGua(item.types).name
-                : '静卦';
-            html += `
-                <div class="history-item" onclick="restoreHistory(${item.id})">
-                    <span class="h-del" onclick="event.stopPropagation();deleteHistory(${item.id})">✕</span>
-                    <div class="h-time">${item.time}</div>
-                    <div class="h-question">${escapeHtml(item.question)}</div>
-                    <div class="h-gua">${ben.name} → ${bian} ｜ 动爻：${dong.map(p => `第${p}爻`).join('、') || '无'}</div>
-                </div>
-            `;
-        });
-        list.innerHTML = html;
+        list.innerHTML = '<div class="history-empty">暂无起卦记录</div>';
     }
-    $('historyModal').classList.add('open');
+
+    state.history.forEach(item => {
+        const ben = getBenGua(item.types);
+        const dong = getDongYao(item.types);
+        const bian = dong.length > 0 ? getBianGua(item.types).name : '静卦';
+        const row = document.createElement('div');
+        row.className = 'history-row';
+
+        const restoreButton = document.createElement('button');
+        restoreButton.type = 'button';
+        restoreButton.className = 'history-item';
+        restoreButton.addEventListener('click', () => restoreHistory(item.id));
+        const details = [
+            ['h-time', describeCastingTime(item.startedAt, item.time)],
+            ['h-question', item.question],
+            ['h-gua', `${ben.name} → ${bian} ｜ 动爻：${dong.map(p => `第${p}爻`).join('、') || '无'}`],
+        ];
+        details.forEach(([className, text]) => {
+            const detail = document.createElement('span');
+            detail.className = className;
+            detail.textContent = text;
+            restoreButton.appendChild(detail);
+        });
+
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'h-del';
+        deleteButton.setAttribute('aria-label', `删除记录：${item.question}`);
+        deleteButton.textContent = '✕';
+        deleteButton.addEventListener('click', () => deleteHistory(item.id));
+        row.append(restoreButton, deleteButton);
+        list.appendChild(row);
+    });
+    openModal('historyModal', list.querySelector('.history-item') ?? dialog.querySelector('.close-btn'), opener);
 }
 
 function restoreHistory(id) {
@@ -236,14 +336,17 @@ function restoreHistory(id) {
     const dongPos = getDongYao(types);
     const bianGua = dongPos.length > 0 ? getBianGua(types) : benGua;
 
+    cancelRound();
     // ---- 恢复 state，让复制功能正常工作 ----
     state.results = types.slice(); // 拷贝一份
     state.question = entry.question;
+    state.startedAt = entry.startedAt ?? null;
+    state.legacySavedAt = entry.time ?? null;
     state.step = 6;
-    state.isComplete = true;
+    setCastingPhase('complete');
 
     showResultWithData(entry.question, types, benGua, bianGua, dongPos);
-    closeModal('historyModal');
+    closeModal('historyModal', resultHeading);
     showToast('📜 已恢复历史卦象');
 }
 
@@ -266,7 +369,103 @@ function clearAllHistory() {
 // ===== 铜钱渲染 =====
 // ================================================================
 
-function createCoinElement(isYang) {
+function updateCoinImageControls() {
+    const electronic = state.mode === 'electronic';
+    const idle = state.phase === 'idle';
+    const ready = coinImageStatus === 'ready';
+
+    throwBtn.disabled = !electronic || stepC.classList.contains('hidden') || !idle || !ready;
+    if (idle) {
+        throwBtn.textContent = ready ? '🔄 抛铜钱' :
+            coinImageStatus === 'loading' ? '铜钱准备中…' : '🔄 抛铜钱';
+    }
+    coinImageHint.classList.toggle('hidden', !electronic || ready);
+    const hideRetry = !electronic || ready || coinImageStatus === 'loading';
+    if (hideRetry && document.activeElement === retryCoinImagesBtn && !stepC.classList.contains('hidden')) {
+        castingHeading.focus({ preventScroll: true });
+    }
+    retryCoinImagesBtn.classList.toggle('hidden', hideRetry);
+    const message = {
+        loading: '正在准备铜钱图片…',
+        ready: '',
+        failed: '铜钱图片加载失败。你可以重试或切换至手动起卦。',
+        timeout: '铜钱图片加载超时。你可以重试或切换至手动起卦。',
+    }[coinImageStatus];
+    if (coinImageHint.textContent !== message) coinImageHint.textContent = message;
+}
+
+async function loadCoinImage(source, signal, retry) {
+    const response = await fetch(source, {
+        signal,
+        mode: 'no-cors',
+        credentials: 'include',
+        cache: retry ? 'reload' : 'default',
+    });
+    if (!response.ok) throw new Error('Coin image request failed');
+
+    const blob = await response.blob();
+    if (signal.aborted) throw signal.reason;
+    const url = URL.createObjectURL(blob);
+    const image = new Image();
+    let abort;
+    try {
+        await new Promise((resolve, reject) => {
+            abort = () => reject(signal.reason);
+            signal.addEventListener('abort', abort, { once: true });
+            image.onerror = () => reject(new Error('Coin image could not load'));
+            image.onload = () => {
+                if (typeof image.decode === 'function') image.decode().then(resolve, reject);
+                else resolve();
+            };
+            image.src = url;
+        });
+        return url;
+    } catch (error) {
+        URL.revokeObjectURL(url);
+        throw error;
+    } finally {
+        signal.removeEventListener('abort', abort);
+        image.onload = image.onerror = null;
+    }
+}
+
+async function prepareCoinImages() {
+    if (coinImageAttempt || coinImageStatus === 'ready') return;
+    const retry = coinImageStatus !== 'loading';
+    const attempt = new AbortController();
+    const { signal } = attempt;
+    coinImageAttempt = attempt;
+    coinImageStatus = 'loading';
+    updateCoinImageControls();
+
+    let timedOut = false;
+    const timer = setTimeout(() => {
+        timedOut = true;
+        attempt.abort();
+    }, COIN_IMAGE_TIMEOUT_MS);
+
+    try {
+        await Promise.all(COIN_IMAGE_SOURCES.map(async (source, i) => {
+            if (coinImageUrls[i]) return;
+            const url = await loadCoinImage(source, signal, retry);
+            if (signal.aborted || coinImageAttempt !== attempt) {
+                URL.revokeObjectURL(url);
+                return;
+            }
+            coinImageUrls[i] = url;
+        }));
+        coinImageStatus = signal.aborted ? 'timeout' : 'ready';
+    } catch {
+        attempt.abort();
+        coinImageStatus = timedOut ? 'timeout' : 'failed';
+    } finally {
+        clearTimeout(timer);
+        coinImageAttempt = null;
+        updateCoinImageControls();
+    }
+}
+
+function createCoinElement(isYang, animated = false) {
     const coin = document.createElement('div');
     coin.className = 'coin-3d';
 
@@ -291,7 +490,7 @@ function createCoinElement(isYang) {
     // 字面（正面）
     const front = document.createElement('div');
     front.className = 'coin-face front';
-    front.style.backgroundImage = "url('images/coin-front.png')";
+    front.style.backgroundImage = `url("${coinImageUrls[0]}")`;
     front.style.backgroundSize = "cover";
     front.style.backgroundPosition = "center";
     front.style.zIndex = '1';
@@ -300,7 +499,7 @@ function createCoinElement(isYang) {
     // 花面（背面）
     const back = document.createElement('div');
     back.className = 'coin-face back';
-    back.style.backgroundImage = "url('images/coin-back.png')";
+    back.style.backgroundImage = `url("${coinImageUrls[1]}")`;
     back.style.backgroundSize = "cover";
     back.style.backgroundPosition = "center";
     back.style.zIndex = '1';
@@ -308,9 +507,10 @@ function createCoinElement(isYang) {
 
     // 随机角度
     const finalAngle = isYang ? 180 : 0;
-    const randomX = (Math.random() - 0.5) * 8;
-    const randomY = (Math.random() - 0.5) * 8 + finalAngle;
-    const randomZ = (Math.random() - 0.5) * 6;
+    const tiltRange = animated ? 10 : 8;
+    const randomX = (Math.random() - 0.5) * tiltRange;
+    const randomY = (Math.random() - 0.5) * tiltRange + finalAngle;
+    const randomZ = (Math.random() - 0.5) * (animated ? 8 : 6);
     coin.style.setProperty('--final-x', randomX + 'deg');
     coin.style.setProperty('--final-y', randomY + 'deg');
     coin.style.setProperty('--final-z', randomZ + 'deg');
@@ -320,11 +520,15 @@ function createCoinElement(isYang) {
 }
 
 function renderCoins(results) {
-    const wrappers = [wrapper1, wrapper2, wrapper3];
-    wrappers.forEach((w, idx) => {
-        w.innerHTML = '';
-        const coin = createCoinElement(results[idx]);
-        w.appendChild(coin);
+    [wrapper1, wrapper2, wrapper3].forEach((wrapper, i) => {
+        if (coinImageStatus === 'ready') {
+            wrapper.replaceChildren(createCoinElement(results[i]));
+        } else {
+            const face = document.createElement('div');
+            face.className = 'coin-placeholder';
+            face.textContent = results[i] ? '花' : '字';
+            wrapper.replaceChildren(face);
+        }
     });
 }
 
@@ -334,54 +538,115 @@ function renderPlaceholder() {
     });
 }
 
-function throwCoinsAnimated(results, callback) {
-    const wrappers = [wrapper1, wrapper2, wrapper3];
-    const throwClasses = ['throw-1', 'throw-2', 'throw-3'];
+function throwCoinsAnimated(results) {
+    return [wrapper1, wrapper2, wrapper3].flatMap((wrapper, i) => {
+        const coin = createCoinElement(results[i], true);
+        const throwClass = `throw-${i + 1}`;
+        coin.classList.add(throwClass);
+        wrapper.replaceChildren(coin);
 
-    wrappers.forEach((w, idx) => {
-        const coin = createCoinElement(results[idx]);
-        w.innerHTML = '';
-        w.appendChild(coin);
+        // Only this coin's own CSS throw counts, independent of animation events.
+        const animation = coin.getAnimations?.().find(candidate =>
+            candidate.animationName === `throwCoin${i + 1}` &&
+            candidate.effect.target === coin && !candidate.effect.pseudoElement);
+        if (animation) return [animation];
 
-        coin.classList.remove('throw-1', 'throw-2', 'throw-3');
-        const classIdx = idx;
-        coin.classList.add(throwClasses[classIdx]);
-
-        const finalAngle = results[idx] ? 180 : 0;
-        const randomX = (Math.random() - 0.5) * 10;
-        const randomY = (Math.random() - 0.5) * 10 + finalAngle;
-        const randomZ = (Math.random() - 0.5) * 8;
-        coin.style.setProperty('--final-x', randomX + 'deg');
-        coin.style.setProperty('--final-y', randomY + 'deg');
-        coin.style.setProperty('--final-z', randomZ + 'deg');
+        // Without an active throw, the base transform already shows the final face.
+        coin.classList.remove(throwClass);
+        return [];
     });
-
-    const maxDuration = 3500;
-    setTimeout(() => {
-        callback();
-    }, maxDuration);
 }
 
 // ================================================================
 // ===== UI 交互 =====
 // ================================================================
 
+function setCastingPhase(phase) {
+    const focused = document.activeElement;
+    state.phase = phase;
+    const locked = phase !== 'idle';
+    manualOpts.querySelectorAll('.btn').forEach(button => { button.disabled = locked; });
+    document.querySelectorAll('.mode-toggle .btn').forEach(button => { button.disabled = locked; });
+
+    if (locked) throwBtn.textContent = {
+        throwing: '⏳ 投掷中...',
+        settling: '⏳ 观察铜钱...',
+        revealing: state.step === 6 ? '✅ 已完成' : '⏳ 查看本次结果...',
+        complete: '✅ 已完成',
+    }[phase];
+    updateCoinImageControls();
+
+    if (locked && stepC.contains(focused) && focused.disabled) {
+        castingFocus = focused;
+        castingHeading.focus({ preventScroll: true });
+    } else if (!locked) {
+        if (document.activeElement === castingHeading && castingFocus && !castingFocus.disabled &&
+            !castingFocus.closest('.hidden')) {
+            castingFocus.focus();
+        }
+        castingFocus = null;
+    }
+}
+
+function cancelRound() {
+    const round = activeRound;
+    if (!round) return;
+    activeRound = null;
+    clearTimeout(round.timer);
+    round.animations.forEach(animation => animation.cancel());
+}
+
+function afterRoundDelay(round, delay, callback) {
+    clearTimeout(round.timer);
+    round.timer = setTimeout(() => {
+        if (activeRound === round) callback();
+    }, delay);
+}
+
+function revealRound(round, results) {
+    recordYao(getYaoType(...results));
+    setCastingPhase('revealing');
+    afterRoundDelay(round, YAO_REVEAL_MS, () => {
+        activeRound = null;
+        if (state.step === 6) {
+            stepDisplay.textContent = '✅ 六次完成！';
+            setCastingPhase('complete');
+            showResult();
+        } else {
+            stepDisplay.innerHTML = `第 ${state.step + 1} 次 <span class="sub">（${YAO_NAMES[state.step]}）</span>`;
+            setCastingPhase('idle');
+        }
+    });
+}
+
+function abortThrow(round) {
+    if (activeRound !== round) return;
+    cancelRound();
+    renderPlaceholder();
+    setCastingPhase('idle');
+    showToast('⚠️ 本次投掷未完成，请重试');
+}
+
 function startCasting() {
+    if (stepQ.classList.contains('hidden')) return;
     const q = qInput.value.trim();
     if (!q) { showToast('⚠️ 请先输入你想问的问题'); return; }
     state.question = q;
+    state.startedAt = captureCastingTime();
+    state.legacySavedAt = null;
     stepQ.classList.add('hidden');
     stepC.classList.remove('hidden');
     stepR.classList.add('hidden');
     resetCasting();
+    castingHeading.focus();
     showToast('🪙 心念问题，每次点击抛一次');
 }
 
 function resetCasting() {
+    cancelRound();
     state.results = [];
     state.step = 0;
-    state.isComplete = false;
-    state.isFlipping = false;
+    setCastingPhase('idle');
 
     yaoEls.forEach((el, i) => {
         el.line.textContent = '⚫';
@@ -396,16 +661,17 @@ function resetCasting() {
     progressText.textContent = '0 / 6';
     stepDisplay.innerHTML = `第 1 次 <span class="sub">（初爻）</span>`;
 
-    throwBtn.disabled = false;
-    throwBtn.textContent = '🔄 抛铜钱';
-    document.querySelectorAll('.manual-options .btn').forEach(b => b.disabled = false);
+    manualOpts.querySelectorAll('.selected').forEach(b => b.classList.remove('selected'));
     switchMode(state.mode);
 }
 
 function switchMode(mode) {
+    if (state.phase !== 'idle') return;
     state.mode = mode;
     document.querySelectorAll('.mode-toggle .btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.mode === mode);
+        const selected = b.dataset.mode === mode;
+        b.classList.toggle('active', selected);
+        b.setAttribute('aria-pressed', String(selected));
     });
     if (mode === 'electronic') {
         manualOpts.classList.add('hidden');
@@ -420,29 +686,39 @@ function switchMode(mode) {
         modeBadge.textContent = '真实抛币';
         castingHint.textContent = '用三枚硬币抛六次，每次在下方选择结果';
     }
+    updateCoinImageControls();
 }
 
 function throwOnce() {
-    if (state.isFlipping || state.step >= 6) return;
-    state.isFlipping = true;
-    throwBtn.disabled = true;
-    throwBtn.textContent = '⏳ 落定中...';
+    if (coinImageStatus !== 'ready' || state.mode !== 'electronic' ||
+        state.phase !== 'idle' || stepC.classList.contains('hidden')) return;
+    const round = activeRound = { animations: [], timer: null };
+    setCastingPhase('throwing');
+    resultHint.textContent = '';
 
-    const results = getRandomCoins();
-    throwCoinsAnimated(results, () => {
-        const yaoType = getYaoType(results[0], results[1], results[2]);
-        recordYao(yaoType, results);
-        state.isFlipping = false;
+    try {
+        const results = getRandomCoins();
+        round.animations = throwCoinsAnimated(results);
+        const finished = Promise.all(round.animations.map(animation => animation.finished));
+        const deadline = Math.max(0, ...round.animations.map(animation =>
+            animation.effect.getComputedTiming().endTime / Math.abs(animation.playbackRate)));
 
-        if (!state.isComplete) {
-            throwBtn.disabled = false;
-            throwBtn.textContent = '🔄 抛铜钱';
-        }
-    });
+        // A missing completion or a stalled animation aborts instead of recording a coin midair.
+        afterRoundDelay(round, Number.isFinite(deadline) ? deadline + ANIMATION_GRACE_MS : 0,
+            () => abortThrow(round));
+        finished.then(() => {
+            if (activeRound !== round) return;
+            round.animations = [];
+            setCastingPhase('settling');
+            afterRoundDelay(round, COIN_OBSERVATION_MS, () => revealRound(round, results));
+        }, () => abortThrow(round));
+    } catch {
+        abortThrow(round);
+    }
 }
 
 function manualSelect(yangCount) {
-    if (state.step >= 6) return;
+    if (state.mode !== 'manual' || state.phase !== 'idle' || stepC.classList.contains('hidden')) return;
     const map = { 3: 0, 2: 1, 1: 2, 0: 3 };
     const actualYang = map[yangCount];
     const results = [];
@@ -454,9 +730,9 @@ function manualSelect(yangCount) {
     const idxMap = { 3: 0, 2: 1, 1: 2, 0: 3 };
     btns[idxMap[yangCount]]?.classList.add('selected');
 
+    const round = activeRound = { animations: [], timer: null };
     renderCoins(results);
-    const yaoType = getYaoType(results[0], results[1], results[2]);
-    recordYao(yaoType, results);
+    revealRound(round, results);
 }
 
 function renderYaoLine(element, yaoType) {
@@ -471,35 +747,24 @@ function renderYaoLine(element, yaoType) {
     }
 }
 
-function recordYao(yaoType, coinResults) {
-    if (state.step >= 6) return;
+function recordYao(yaoType) {
     state.results.push(yaoType);
-    const idx = state.step;
-    const yaoIdx = idx;
-    const el = yaoEls[yaoIdx];
+    const el = yaoEls[state.step];
 
     renderYaoLine(el.line, yaoType);
 
     const isDong = YAO_TYPES[yaoType].dong;
     el.status.textContent = isDong ? '✦ 动爻' : '静爻';
     el.status.className = 'status' + (isDong ? ' dong' : '');
+    const typeLabel = document.createElement('span');
+    typeLabel.className = 'sr-only';
+    typeLabel.textContent = `，${yaoType}`;
+    el.status.appendChild(typeLabel);
     el.row.classList.add('done');
 
     state.step++;
     progressText.textContent = `${state.step} / 6`;
-    const stepNames = ['初爻', '二爻', '三爻', '四爻', '五爻', '上爻'];
     resultHint.innerHTML = `第${state.step}次：<span class="gold">${yaoType}</span>${isDong ? ' ✦动爻' : ' 静爻'}`;
-
-    if (state.step < 6) {
-        stepDisplay.innerHTML = `第 ${state.step + 1} 次 <span class="sub">（${stepNames[state.step]}）</span>`;
-    } else {
-        stepDisplay.textContent = '✅ 六次完成！';
-        state.isComplete = true;
-        throwBtn.disabled = true;
-        throwBtn.textContent = '✅ 已完成';
-        document.querySelectorAll('.manual-options .btn').forEach(b => b.disabled = true);
-        setTimeout(showResult, 500);
-    }
 }
 
 // ================================================================
@@ -513,11 +778,23 @@ function showResult() {
     const dongPos = getDongYao(types);
     const bianGua = dongPos.length > 0 ? getBianGua(types) : benGua;
     showResultWithData(state.question, types, benGua, bianGua, dongPos);
-    saveHistory(state.question, benGua, bianGua, dongPos, types);
+    resultHeading.focus();
+    if (saveHistory(state.question, benGua, bianGua, dongPos, types)) {
+        showToast('🔮 卦象已生成！');
+    } else {
+        const warning = $('historySaveWarning');
+        warning.classList.remove('hidden');
+        showToast(warning.textContent);
+    }
 }
 
 function showResultWithData(question, types, benGua, bianGua, dongPos) {
+    closeModal('aiModal');
     $('resultQuestion').textContent = question;
+    $('resultTime').textContent = describeCastingTime(state.startedAt, state.legacySavedAt);
+    $('historySaveWarning').classList.add('hidden');
+    $('manualCopy').classList.add('hidden');
+    $('manualCopyText').value = '';
     $('resultBenGua').textContent = benGua.name + `（${benGua.shangGua}↑${benGua.xiaGua}↓）`;
     $('resultBianGua').textContent = dongPos.length > 0 ? bianGua.name + `（${bianGua.shangGua}↑${bianGua.xiaGua}↓）` :
         '无（静卦）';
@@ -535,12 +812,12 @@ function showResultWithData(question, types, benGua, bianGua, dongPos) {
         let lineHtml;
         if (symbol === '━━━━━') {
             // 阳爻：一根长横线
-            lineHtml = `<span style="display:inline-block;width:72px;height:3px;background:${lineColor};border-radius:2px;"></span>`;
+            lineHtml = `<span aria-hidden="true" style="display:inline-block;width:72px;height:3px;background:${lineColor};border-radius:2px;"></span>`;
         } else {
             // 阴爻：两根短横线
             lineHtml = `
-                <span style="display:inline-block;width:32px;height:3px;background:${lineColor};border-radius:2px;"></span>
-                <span style="display:inline-block;width:32px;height:3px;background:${lineColor};border-radius:2px;margin-left:6px;"></span>
+                <span aria-hidden="true" style="display:inline-block;width:32px;height:3px;background:${lineColor};border-radius:2px;"></span>
+                <span aria-hidden="true" style="display:inline-block;width:32px;height:3px;background:${lineColor};border-radius:2px;margin-left:6px;"></span>
             `;
         }
 
@@ -548,7 +825,8 @@ function showResultWithData(question, types, benGua, bianGua, dongPos) {
             <div class="row">
                 <span class="label">${YAO_NAMES[i]}</span>
                 ${lineHtml}
-                ${isDong ? ' <span class="dong-mark">✦</span>' : ''}
+                ${isDong ? ' <span aria-hidden="true" class="dong-mark">✦</span>' : ''}
+                <span class="sr-only">${t}，${isDong ? '动爻' : '静爻'}</span>
             </div>
         `;
     }
@@ -557,46 +835,72 @@ function showResultWithData(question, types, benGua, bianGua, dongPos) {
     stepQ.classList.add('hidden');
     stepC.classList.add('hidden');
     stepR.classList.remove('hidden');
-    showToast('🔮 卦象已生成！');
 }
 
 // ================================================================
 // ===== 复制 + AI跳转 =====
 // ================================================================
 
-function copyResult() {
+function copyWithExecCommand(text) {
+    const previousFocus = document.activeElement;
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.readOnly = true;
+    field.style.position = 'fixed';
+    field.style.opacity = '0';
+    document.body.appendChild(field);
+    try {
+        field.select();
+        field.setSelectionRange(0, field.value.length);
+        return document.execCommand('copy') === true;
+    } catch {
+        return false;
+    } finally {
+        field.remove();
+        if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+    }
+}
+
+async function copyResult(opener) {
     const types = state.results;
-    if (types.length !== 6) { showToast('⚠️ 卦象不完整'); return; }
+    if (types.length !== 6 || stepR.classList.contains('hidden')) {
+        showToast('⚠️ 卦象不完整');
+        return;
+    }
     const benGua = getBenGua(types);
     const dongPos = getDongYao(types);
     const bianGua = dongPos.length > 0 ? getBianGua(types) : benGua;
-    const text = generateResultText(state.question, benGua, bianGua, dongPos, types);
+    const text = generateResultText(state.question, benGua, bianGua, dongPos, types,
+        state.startedAt, state.legacySavedAt);
 
-    navigator.clipboard.writeText(text).then(() => {
+    const attempt = {};
+    latestCopy = attempt;
+    const isCurrent = () => latestCopy === attempt && state.results === types;
+    let copied = false;
+    try {
+        if (typeof navigator.clipboard?.writeText === 'function') {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+        }
+    } catch {
+        // A denied or unavailable clipboard can still work through the browser fallback.
+    }
+    if (!isCurrent()) return;
+    if (!copied) copied = copyWithExecCommand(text);
+
+    if (copied) {
+        $('manualCopy').classList.add('hidden');
         showToast('📋 已复制！选择AI平台');
-        $('aiModal').classList.add('open');
-    }).catch(() => {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        let success = false;
-
-        try {
-            success = document.execCommand('copy');
-        } catch {
-            success = false;
-        } finally {
-            ta.remove();
-        }
-
-        if (success) {
-            showToast('📋 已复制！选择AI平台');
-            $('aiModal').classList.add('open');
-        } else {
-            showToast('⚠️ 复制失败，请重试');
-        }
-    });
+        openModal('aiModal', $('aiModal').querySelector('.platform-grid button'), opener);
+    } else {
+        closeModal('aiModal');
+        const field = $('manualCopyText');
+        field.value = text;
+        $('manualCopy').classList.remove('hidden');
+        field.focus();
+        field.select();
+        showToast('⚠️ 自动复制失败，请手动复制');
+    }
 }
 
 function openAI(platform) {
@@ -617,31 +921,17 @@ function openAI(platform) {
 // ================================================================
 
 function resetAll() {
+    closeModal('aiModal');
     state.question = '';
-    state.results = [];
-    state.step = 0;
-    state.isComplete = false;
-    state.isFlipping = false;
+    state.startedAt = null;
+    state.legacySavedAt = null;
+    state.mode = 'electronic';
     stepQ.classList.remove('hidden');
     stepC.classList.add('hidden');
     stepR.classList.add('hidden');
     qInput.value = '';
-    renderPlaceholder();
-    yaoEls.forEach((el, i) => {
-        el.line.textContent = '⚫';
-        el.line.style.color = '';
-        el.status.textContent = '待定';
-        el.status.className = 'status';
-        el.row.classList.remove('done');
-    });
-    progressText.textContent = '0 / 6';
-    resultHint.textContent = '';
-    stepDisplay.innerHTML = `第 1 次 <span class="sub">（初爻）</span>`;
-    document.querySelectorAll('.manual-options .btn').forEach(b => b.classList.remove('selected'));
-    document.querySelectorAll('.mode-toggle .btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.mode === 'electronic');
-    });
-    switchMode('electronic');
+    resetCasting();
+    qInput.focus();
     showToast('↺ 已重置');
 }
 
@@ -653,6 +943,14 @@ loadHistory();
 document.addEventListener('DOMContentLoaded', function() {
     switchMode('electronic');
     renderPlaceholder();
+    prepareCoinImages();
+    document.querySelectorAll('dialog.modal-overlay').forEach(dialog => {
+        dialog.addEventListener('cancel', event => {
+            event.preventDefault();
+            closeModal(dialog.id);
+        });
+        dialog.addEventListener('keydown', handleModalKeys);
+    });
     qInput.addEventListener('keydown', function(e) {
         if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') startCasting();
     });
