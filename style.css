@@ -234,6 +234,36 @@ body {
     align-items: flex-end;
     padding-bottom: 10px;
 }
+.coin-container {
+    position: relative;
+}
+.coin-container[data-mode="electronic"] {
+    min-height: 264px;
+    gap: 15.2px;
+    align-items: center;
+    padding-top: 133px;
+}
+.coin-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    pointer-events: none;
+}
+.coin-container[data-renderer="three"] .coin-canvas {
+    display: block;
+}
+.coin-container[data-renderer="three"] .coin-wrapper {
+    visibility: hidden;
+}
+@media (max-width: 600px) {
+    .coin-container[data-mode="electronic"] {
+        min-height: 210px;
+        gap: 12px;
+        padding-top: 108px;
+    }
+}
 .coin-wrapper {
     width: 76px;
     height: 76px;

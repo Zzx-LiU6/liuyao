@@ -43,6 +43,10 @@ const COIN_IMAGE_SOURCES = ['images/coin-front.png', 'images/coin-back.png'];
 const coinImageUrls = [null, null];
 let coinImageStatus = 'loading';
 let coinImageAttempt = null;
+let coinRenderer = null;
+let coinRendererStatus = 'idle';
+let displayedThreeResults = null;
+let pendingElectronicResults = null;
 
 let activeRound = null;
 let latestCopy = null;
@@ -70,6 +74,7 @@ const stepR = $('stepResult');
 const castingHeading = $('castingHeading');
 const resultHeading = $('resultHeading');
 const stepDisplay = $('stepDisplay');
+const coinContainer = $('coinContainer');
 const wrapper1 = $('wrapper1');
 const wrapper2 = $('wrapper2');
 const wrapper3 = $('wrapper3');
@@ -337,6 +342,7 @@ function restoreHistory(id) {
     const bianGua = dongPos.length > 0 ? getBianGua(types) : benGua;
 
     cancelRound();
+    pendingElectronicResults = null;
     // ---- 恢复 state，让复制功能正常工作 ----
     state.results = types.slice(); // 拷贝一份
     state.question = entry.question;
@@ -372,20 +378,22 @@ function clearAllHistory() {
 function updateCoinImageControls() {
     const electronic = state.mode === 'electronic';
     const idle = state.phase === 'idle';
-    const ready = coinImageStatus === 'ready';
+    const preparingThree = coinRendererStatus === 'loading';
+    const loading = preparingThree || coinImageStatus === 'loading';
+    const ready = !preparingThree && (coinRenderer !== null || coinImageStatus === 'ready');
 
     throwBtn.disabled = !electronic || stepC.classList.contains('hidden') || !idle || !ready;
     if (idle) {
         throwBtn.textContent = ready ? '🔄 抛铜钱' :
-            coinImageStatus === 'loading' ? '铜钱准备中…' : '🔄 抛铜钱';
+            loading ? '铜钱准备中…' : '🔄 抛铜钱';
     }
     coinImageHint.classList.toggle('hidden', !electronic || ready);
-    const hideRetry = !electronic || ready || coinImageStatus === 'loading';
+    const hideRetry = !electronic || ready || loading;
     if (hideRetry && document.activeElement === retryCoinImagesBtn && !stepC.classList.contains('hidden')) {
         castingHeading.focus({ preventScroll: true });
     }
     retryCoinImagesBtn.classList.toggle('hidden', hideRetry);
-    const message = {
+    const message = preparingThree && coinImageStatus !== 'loading' ? '正在准备三维铜钱…' : {
         loading: '正在准备铜钱图片…',
         ready: '',
         failed: '铜钱图片加载失败。你可以重试或切换至手动起卦。',
@@ -465,6 +473,70 @@ async function prepareCoinImages() {
     }
 }
 
+async function prepareCoinRenderer(retry = false) {
+    if (coinRendererStatus === 'loading' || coinRenderer) return;
+    if (!retry && window.matchMedia('(prefers-reduced-motion: reduce)').matches && coinImageStatus !== 'failed' &&
+        coinImageStatus !== 'timeout') return;
+    coinRendererStatus = 'loading';
+    updateCoinImageControls();
+    const preparation = new AbortController();
+    const timer = setTimeout(() => {
+        preparation.abort();
+        coinRendererStatus = 'fallback';
+        updateCoinImageControls();
+    }, 8000);
+    // A replacement canvas also permits retry after a context was permanently lost.
+    const oldCanvas = $('coinCanvas');
+    const canvas = oldCanvas.cloneNode();
+    oldCanvas.replaceWith(canvas);
+    try {
+        const { createCoinRenderer } = await import('./coin-renderer.js');
+        if (preparation.signal.aborted) return;
+        const instance = await createCoinRenderer(canvas, preparation.signal, () => {
+            if (coinRenderer === instance) disableCoinRenderer();
+        });
+        if (preparation.signal.aborted) {
+            instance.dispose();
+            return;
+        }
+        coinRenderer = instance;
+        coinRendererStatus = 'ready';
+        showReadyThree();
+    } catch {
+        if (!preparation.signal.aborted) coinRendererStatus = 'fallback';
+    } finally {
+        clearTimeout(timer);
+        if (!preparation.signal.aborted) updateCoinImageControls();
+    }
+}
+
+function showReadyThree() {
+    if (!coinRenderer || state.mode !== 'electronic' || state.phase !== 'idle' ||
+        stepC.classList.contains('hidden') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    coinContainer.dataset.renderer = 'three';
+    try {
+        coinRenderer.showReady();
+    } catch {
+        disableCoinRenderer();
+    }
+}
+
+function hideThreeCoins() {
+    coinRenderer?.hide();
+    delete coinContainer.dataset.renderer;
+    displayedThreeResults = null;
+}
+
+function disableCoinRenderer() {
+    const results = displayedThreeResults;
+    hideThreeCoins();
+    coinRenderer?.dispose();
+    coinRenderer = null;
+    coinRendererStatus = 'fallback';
+    if (results) renderCoins(results);
+    updateCoinImageControls();
+}
+
 function createCoinElement(isYang, animated = false) {
     const coin = document.createElement('div');
     coin.className = 'coin-3d';
@@ -520,6 +592,7 @@ function createCoinElement(isYang, animated = false) {
 }
 
 function renderCoins(results) {
+    hideThreeCoins();
     [wrapper1, wrapper2, wrapper3].forEach((wrapper, i) => {
         if (coinImageStatus === 'ready') {
             wrapper.replaceChildren(createCoinElement(results[i]));
@@ -533,6 +606,7 @@ function renderCoins(results) {
 }
 
 function renderPlaceholder() {
+    hideThreeCoins();
     [wrapper1, wrapper2, wrapper3].forEach(w => {
         w.innerHTML = `<div class="coin-placeholder">?</div>`;
     });
@@ -593,6 +667,7 @@ function cancelRound() {
     if (!round) return;
     activeRound = null;
     clearTimeout(round.timer);
+    round.controller?.abort();
     round.animations.forEach(animation => animation.cancel());
 }
 
@@ -604,6 +679,7 @@ function afterRoundDelay(round, delay, callback) {
 }
 
 function revealRound(round, results) {
+    pendingElectronicResults = null;
     recordYao(getYaoType(...results));
     setCastingPhase('revealing');
     afterRoundDelay(round, YAO_REVEAL_MS, () => {
@@ -644,6 +720,7 @@ function startCasting() {
 
 function resetCasting() {
     cancelRound();
+    pendingElectronicResults = null;
     state.results = [];
     state.step = 0;
     setCastingPhase('idle');
@@ -668,6 +745,11 @@ function resetCasting() {
 function switchMode(mode) {
     if (state.phase !== 'idle') return;
     state.mode = mode;
+    coinContainer.dataset.mode = mode;
+    if (mode === 'manual') {
+        if (displayedThreeResults) renderCoins(displayedThreeResults);
+        else hideThreeCoins();
+    }
     document.querySelectorAll('.mode-toggle .btn').forEach(b => {
         const selected = b.dataset.mode === mode;
         b.classList.toggle('active', selected);
@@ -679,6 +761,7 @@ function switchMode(mode) {
         throwBtn.classList.remove('hidden');
         modeBadge.textContent = '电子铜钱';
         castingHint.textContent = '心念问题，点击「抛铜钱」——每次只抛一次';
+        showReadyThree();
     } else {
         manualOpts.classList.remove('hidden');
         manualHint.classList.remove('hidden');
@@ -689,16 +772,22 @@ function switchMode(mode) {
     updateCoinImageControls();
 }
 
-function throwOnce() {
-    if (coinImageStatus !== 'ready' || state.mode !== 'electronic' ||
-        state.phase !== 'idle' || stepC.classList.contains('hidden')) return;
-    const round = activeRound = { animations: [], timer: null };
-    setCastingPhase('throwing');
-    resultHint.textContent = '';
+function finishElectronicThrow(round) {
+    if (activeRound !== round || state.phase !== 'throwing') return;
+    round.animations = [];
+    setCastingPhase('settling');
+    afterRoundDelay(round, COIN_OBSERVATION_MS, () => revealRound(round, round.results));
+}
 
+function playCssThrow(round) {
+    if (activeRound !== round) return;
+    hideThreeCoins();
+    if (coinImageStatus !== 'ready') {
+        abortThrow(round);
+        return;
+    }
     try {
-        const results = getRandomCoins();
-        round.animations = throwCoinsAnimated(results);
+        round.animations = throwCoinsAnimated(round.results);
         const finished = Promise.all(round.animations.map(animation => animation.finished));
         const deadline = Math.max(0, ...round.animations.map(animation =>
             animation.effect.getComputedTiming().endTime / Math.abs(animation.playbackRate)));
@@ -708,10 +797,47 @@ function throwOnce() {
             () => abortThrow(round));
         finished.then(() => {
             if (activeRound !== round) return;
-            round.animations = [];
-            setCastingPhase('settling');
-            afterRoundDelay(round, COIN_OBSERVATION_MS, () => revealRound(round, results));
+            coinRenderer?.rememberCss(round.results.map(isYang => isYang ? 'back' : 'front'));
+            finishElectronicThrow(round);
         }, () => abortThrow(round));
+    } catch {
+        abortThrow(round);
+    }
+}
+
+async function playThreeThrow(round, reduced) {
+    const targets = round.results.map(isYang => isYang ? 'back' : 'front');
+    displayedThreeResults = null;
+    coinContainer.dataset.renderer = 'three';
+    try {
+        const shown = await coinRenderer.play(targets, reduced, round.controller.signal);
+        if (activeRound !== round) return;
+        if (shown.length !== targets.length || shown.some((face, i) => face !== targets[i])) {
+            throw new Error('Final coin faces did not match');
+        }
+        displayedThreeResults = round.results;
+        finishElectronicThrow(round);
+    } catch (error) {
+        if (activeRound !== round) return;
+        if (error?.name !== 'CoinTrajectoryError') disableCoinRenderer();
+        if (coinImageStatus === 'ready') showToast('已切换为备用铜钱动画');
+        playCssThrow(round);
+    }
+}
+
+function throwOnce() {
+    if (throwBtn.disabled || state.mode !== 'electronic' ||
+        state.phase !== 'idle' || stepC.classList.contains('hidden')) return;
+    const round = activeRound = { animations: [], timer: null, controller: new AbortController() };
+    setCastingPhase('throwing');
+    resultHint.textContent = '';
+
+    try {
+        // A failed presentation can be retried with the same draw until this line is recorded or reset.
+        round.results = pendingElectronicResults ??= getRandomCoins();
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (coinRenderer && (!reduced || coinImageStatus !== 'ready')) playThreeThrow(round, reduced);
+        else playCssThrow(round);
     } catch {
         abortThrow(round);
     }
@@ -789,6 +915,7 @@ function showResult() {
 }
 
 function showResultWithData(question, types, benGua, bianGua, dongPos) {
+    hideThreeCoins();
     closeModal('aiModal');
     $('resultQuestion').textContent = question;
     $('resultTime').textContent = describeCastingTime(state.startedAt, state.legacySavedAt);
@@ -943,7 +1070,11 @@ loadHistory();
 document.addEventListener('DOMContentLoaded', function() {
     switchMode('electronic');
     renderPlaceholder();
-    prepareCoinImages();
+    prepareCoinImages().then(() => {
+        if (coinRendererStatus === 'idle' && coinImageStatus !== 'ready') prepareCoinRenderer();
+    });
+    prepareCoinRenderer();
+    retryCoinImagesBtn.addEventListener('click', () => prepareCoinRenderer(true));
     document.querySelectorAll('dialog.modal-overlay').forEach(dialog => {
         dialog.addEventListener('cancel', event => {
             event.preventDefault();
