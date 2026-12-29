@@ -1,0 +1,17 @@
+index.html
+style.css
+app.js
+coin-renderer.js
+coin-landing.js
+images/coin-front.png
+images/coin-back.png
+prototypes/r5-coin/geometry.js
+prototypes/r5-coin/materials.js
+prototypes/r5-coin/textures/coin-front.png
+prototypes/r5-coin/textures/coin-back.png
+prototypes/r5-coin/vendor/three.core.min.js
+prototypes/r5-coin/vendor/three.module.min.js
+prototypes/r5-coin/vendor/LICENSE
+prototypes/r5-coin-contact/contact.js
+prototypes/r5-coin-contact/throw-motion.js
+prototypes/r5-coin-contact-timing/playback.js

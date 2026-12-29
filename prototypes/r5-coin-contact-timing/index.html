@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>三维铜钱 · 六爻 R5-B3</title>
+  <link rel="stylesheet" href="../r5-coin/preview.css">
+  <script type="importmap">
+    {"imports": {"../r5-coin/throw-stage.js": "./throw-stage.js"}}
+  </script>
+  <script type="module" src="../r5-coin/preview.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="project">六爻 <span>／</span> R5-B3</p>
+      <h1>三维铜钱</h1>
+      <p id="status" role="status">正在加载三维预览…</p>
+    </header>
+    <section class="panel throw-panel" id="throw-preview" aria-labelledby="throw-title">
+      <div class="section-head">
+        <h2 id="throw-title">三枚铜钱投掷 · 播放节奏实验</h2>
+        <p id="throw-status" role="status">正在启动三维投掷…</p>
+      </div>
+      <div class="canvas-wrap" id="throw-scene">
+        <canvas role="img" aria-label="三枚铜钱翻滚并落到桌面的三维动画"></canvas>
+      </div>
+      <fieldset class="throw-controls" disabled aria-label="投掷控制">
+        <div class="throw-actions">
+          <button type="button" class="primary" id="throw-random">随机投掷</button>
+          <button type="button" id="throw-reset">复位</button>
+          <button type="button" id="throw-scale" aria-pressed="false">产品尺寸</button>
+        </div>
+        <div class="target-controls">
+          <label>第一枚 <select aria-label="第一枚目标"><option value="front">字面</option><option value="back">花面</option></select></label>
+          <label>第二枚 <select aria-label="第二枚目标"><option value="front">字面</option><option value="back" selected>花面</option></select></label>
+          <label>第三枚 <select aria-label="第三枚目标"><option value="front">字面</option><option value="back">花面</option></select></label>
+          <button type="button" id="throw-specified">按目标投掷</button>
+        </div>
+      </fieldset>
+      <p class="throw-comparison" id="throw-comparison" aria-live="polite">目标 —　呈现 —</p>
+    </section>
+    <section class="panel inspection" aria-labelledby="inspection-title">
+      <div class="section-head">
+        <h2 id="inspection-title">单枚观察</h2>
+        <p id="drag-help">拖动旋转，也可使用方向键</p>
+      </div>
+      <div class="canvas-wrap" id="inspection">
+        <canvas tabindex="0" aria-label="可旋转的单枚三维铜钱" aria-describedby="drag-help"></canvas>
+      </div>
+      <div class="views" role="group" aria-label="观察角度">
+        <button type="button" data-view="default" aria-pressed="true" disabled>默认</button>
+        <button type="button" data-view="front" aria-pressed="false" disabled>正面</button>
+        <button type="button" data-view="back" aria-pressed="false" disabled>反面</button>
+        <button type="button" data-view="edge" aria-pressed="false" disabled>侧面</button>
+      </div>
+    </section>
+    <div class="comparisons">
+      <section class="panel" aria-labelledby="group-title">
+        <div class="section-head">
+          <h2 id="group-title">三枚摆放</h2>
+          <p>正面 · 反面 · 正面</p>
+        </div>
+        <div class="canvas-wrap" id="arrangement">
+          <canvas role="img" aria-label="三枚铜钱静置于承载平面"></canvas>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="scale-title">
+        <div class="section-head">
+          <h2 id="scale-title">产品尺寸</h2>
+          <p id="size-label">桌面 76 px / 窄屏 60 px</p>
+        </div>
+        <div class="canvas-wrap" id="actual">
+          <canvas role="img" aria-label="三枚以产品尺寸显示的三维铜钱"></canvas>
+        </div>
+        <p class="face-key">字面 · 阴 2 <span>／</span> 花面 · 阳 3</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
