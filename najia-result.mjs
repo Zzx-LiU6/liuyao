@@ -27,20 +27,11 @@ function timeInfo(time, zone) {
         notes.push(`接近${time.boundary.nearest.name}交节（前后 120 秒）。本盘按固定历法计算，临界附近不同历法可能出现差异。`);
     }
     if (zone?.status === 'conflict') {
-        notes.push(`保存偏移与 ${zone.timeZone} 的时区规则不一致，本盘沿用原记录偏移。`);
+        notes.push('保存偏移与原记录时区规则不一致，本盘沿用原记录偏移。');
     } else if (zone?.status === 'unknown_zone' || zone?.status === 'unverified') {
         notes.push('时区标识无法核对，本盘沿用原记录偏移。');
     }
     return { fields, notes };
-}
-
-function castingTimeLabel(time) {
-    const { utcOffsetMinutes, timeZone } = time.source;
-    const offset = Math.abs(utcOffsetMinutes);
-    const hh = String(Math.floor(offset / 60)).padStart(2, '0');
-    const mm = String(offset % 60).padStart(2, '0');
-    const clock = time.civil.time.replace(/\.000$/, '');
-    return `起卦时间：${time.civil.date} ${clock}（${timeZone ? timeZone + '，' : ''}UTC${utcOffsetMinutes < 0 ? '-' : '+'}${hh}:${mm}）`;
 }
 
 export function buildNajiaView(record, chart, time, zone) {
@@ -55,7 +46,7 @@ export function buildNajiaView(record, chart, time, zone) {
     }));
     return {
         question: record.question,
-        castingTime: time?.ok ? castingTimeLabel(time) : record.castingTime,
+        castingTime: record.castingTime,
         legacyNote: record.legacy ? '旧记录 · 按当前规则新排' : '',
         profile: record.profile,
         base: chartLabel(base),
@@ -165,6 +156,5 @@ export function formatNajiaText(view) {
         const transformed = row.changed ? ` ｜ 变 ${lineText(row.changed)}${moving}` : '';
         text.push(`${label}：${lineText(row.base)}${marker}${moving}${hidden}${transformed}`);
     }
-    text.push('', `静态规则：${view.profile.staticId}`, `时间规则：${view.profile.timeId}`);
     return text.join('\n');
 }

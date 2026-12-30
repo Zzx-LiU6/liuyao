@@ -11,14 +11,14 @@ const screenshots = process.env.R4_D_SCREENSHOTS;
 const fixture = {
     id: 101, question: '这一项计划接下来如何推进？',
     time: '2021/02/03 04:05:06',
-    startedAt: { iso: '2024-02-10T12:15:00.000Z', utcOffsetMinutes: 480, timeZone: 'Asia/Shanghai' },
+    startedAt: { iso: '2024-02-10T12:15:00.999Z', utcOffsetMinutes: 480, timeZone: 'Asia/Shanghai' },
     types: ['少阴', '少阴', '少阳', '老阳', '少阳', '少阳'],
 };
 const staticFixture = { ...fixture, id: 102, question: '静卦样本', types: Array(6).fill('少阳') };
 const missingFixture = { ...fixture, id: 103, question: '旧记录：起卦时间不详', startedAt: null };
 const criticalFixture = {
     ...fixture, id: 104, question: '交节临界样本',
-    startedAt: { ...fixture.startedAt, iso: '2024-02-04T08:27:07.000Z' },
+    startedAt: { ...fixture.startedAt, iso: '2024-02-04T08:27:07.999Z' },
 };
 const current = {
     schemaVersion: 1, najiaProfileId: 'jingfang-najia-v1',
@@ -113,7 +113,10 @@ async function restore(page, question) {
         if (screenshots) await fs.mkdir(screenshots, { recursive: true });
         await test('same result, lazy loading, keyboard, chart and copy, all target widths', [fixture], async page => {
             await openFixture(page, fixture);
+            const expectedTime = '起卦时间：2024-02-10 20:15:00（UTC+08:00）';
+            assert.equal(await read(page, '#resultTime'), expectedTime);
             const before = await page.evaluate(() => ({ types: state.results, time: state.startedAt, random: audit.random }));
+            assert.deepEqual(before.time, fixture.startedAt);
             assert.match(await read(page, '#resultBenGua'), /天山遁/);
             assert.match(await read(page, '#resultBianGua'), /风山渐/);
             assert.ok(!page.audit.requests.some(p => /najia|tyme4ts/.test(p)), page.audit.requests.join(', '));
@@ -122,6 +125,7 @@ async function restore(page, question) {
             await page.keyboard.press('ArrowRight');
             await rendered(page);
             await finished(page);
+            assert.equal(await read(page, '#resultTime'), expectedTime);
             assert.equal(await page.evaluate(() => document.activeElement.id), 'najiaResultTab');
             assert.equal(await read(page, '#resultDongYao'), '第4爻');
             assert.equal(await page.locator('.najia-table tr').count(), 7);
@@ -149,8 +153,12 @@ async function restore(page, question) {
             const text = await page.evaluate(() => audit.text);
             assert.match(text, /四爻 腾蛇：.*动爻.*变.*动爻/);
             assert.match(text, /伏神 妻财 甲寅木/);
-            assert.match(text, /UTC\+08:00/);
-            assert.match(text, /jingfang-najia-time-v1/);
+            assert.equal(text.split('\n')[2], expectedTime);
+            assert.doesNotMatch(text, /jingfang-najia-(?:static|time)-v1/);
+            assert.equal(text, text.trimEnd());
+            await page.locator('.najia-rules summary').click();
+            assert.match(await read(page, '.najia-rules[open]'), /23:00 子初换日/);
+            assert.match(await read(page, '.najia-rules[open]'), /jingfang-najia-static-v1.*jingfang-najia-time-v1/s);
             assert.ok(!text.includes('【请解读】'));
             if (screenshots) await fs.writeFile(path.join(screenshots, 'najia-example.txt'), text);
             assert.ok(!(await page.locator('#aiModal').isVisible()));
@@ -167,6 +175,7 @@ async function restore(page, question) {
             await page.getByRole('button', { name: /复制卦象/ }).click();
             await page.waitForSelector('#aiModal[open]');
             assert.match(await page.evaluate(() => audit.text), /【请解读】/);
+            assert.ok((await page.evaluate(() => audit.text)).split('\n').includes(expectedTime));
             await page.keyboard.press('Escape');
             await mode(page, 'najia');
             await finished(page);
@@ -204,6 +213,10 @@ async function restore(page, question) {
                 await mode(page, 'najia');
                 await finished(page);
                 assert.match(await read(page, '.najia-time'), note);
+                if (question === '时区冲突') {
+                    assert.match(await read(page, '.najia-time'), /时区规则不一致/);
+                    assert.doesNotMatch(await read(page, '.najia-time'), /Europe\/Paris/);
+                }
                 assert.equal(await page.locator('.najia-spirit').count(), question === '时区冲突' ? 6 : 0);
                 if (question === missingFixture.question) {
                     await capture(page, '07-legacy-no-time');
@@ -224,10 +237,42 @@ async function restore(page, question) {
             await mode(page, 'najia');
             await finished(page);
             assert.match(await read(page, '.najia-time'), /接近立春交节/);
+            await copy(page);
+            await page.waitForFunction(() => audit.text.includes('接近立春交节'));
+            const text = await page.evaluate(() => audit.text);
+            assert.equal(text.split('\n')[2], '起卦时间：2024-02-04 16:27:07（UTC+08:00）');
+            assert.match(text, /日柱 戊戌.*时柱 庚申/);
             await capture(page, '08-critical');
             await page.locator('.najia-table').screenshot(screenshots
                 ? { path: path.join(screenshots, '06-hidden-spirits.png'), animations: 'disabled' }
                 : { animations: 'disabled' });
+        });
+
+        const offsetFixtures = [
+            [{ ...fixture, id: 105, question: '子初前一毫秒', startedAt: {
+                iso: '2024-02-10T17:14:59.999Z', utcOffsetMinutes: 345, timeZone: 'Asia/Kathmandu',
+            } }, '起卦时间：2024-02-10 22:59:59（UTC+05:45）', /日柱 甲辰.*时柱 乙亥/],
+            [{ ...fixture, id: 106, question: '负半小时偏移', startedAt: {
+                iso: '2024-02-10T02:00:00.161Z', utcOffsetMinutes: -210, timeZone: 'America/St_Johns',
+            } }, '起卦时间：2024-02-09 22:30:00（UTC-03:30）', /时柱/],
+        ];
+        await test('history, display and copy agree across saved offsets', offsetFixtures.map(([entry]) => entry), async page => {
+            await page.goto(url);
+            for (const [entry, expected, pillars] of offsetFixtures) {
+                await page.getByRole('button', { name: /📜 历史/ }).click();
+                const row = page.locator('.history-item').filter({ hasText: entry.question });
+                assert.equal(await row.locator('.h-time').textContent(), expected);
+                await row.locator('.h-question').click();
+                assert.equal(await read(page, '#resultTime'), expected);
+                await mode(page, 'najia');
+                await finished(page);
+                assert.equal(await read(page, '#resultTime'), expected);
+                await copy(page);
+                await page.waitForFunction(value => audit.text.split('\n')[2] === value, expected);
+                assert.match(await page.evaluate(() => audit.text), pillars);
+                assert.deepEqual(await page.evaluate(() => state.startedAt), entry.startedAt);
+            }
+            assert.deepEqual(await journal(page), offsetFixtures.map(([entry]) => entry));
         });
 
         for (const denyStore of [false, true]) {
