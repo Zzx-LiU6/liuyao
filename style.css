@@ -920,3 +920,133 @@ body {
         width: 22px;
     }
 }
+/* ===== 纳甲结果 ===== */
+/* Reserve classic scrollbars in both result modes so switching does not recenter the card. */
+html:has(#stepResult:not(.hidden)) { scrollbar-gutter: stable; }
+.result-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 4px;
+    margin: 14px 0 16px;
+    background: #211812;
+    border: 1px solid #473326;
+    border-radius: 9px;
+}
+.result-tabs .btn {
+    flex: 1;
+    min-height: 38px;
+    border-color: transparent;
+    transition-property: background-color, border-color, color;
+}
+.result-tabs .btn:hover {
+    background: #39291e;
+    border-color: #6b4c2a;
+}
+.result-tabs .btn[aria-selected="true"] {
+    background: #50351f;
+    border-color: #91643b;
+    color: #ffdda9;
+    font-weight: 600;
+}
+.result-tabs .btn[aria-selected="true"]:hover { background: #604126; }
+.result-tabs .btn:focus:not(:focus-visible) { outline: none; }
+.result-tabs .btn:focus-visible { outline: 2px solid #e8ad61; outline-offset: 2px; }
+#stepResult .card-sub { overflow-wrap: anywhere; }
+#najiaRetry { margin: 0 0 12px; }
+.najia-time {
+    background: #211812;
+    border: 1px solid #59412c;
+    border-radius: 9px;
+    padding: 12px;
+}
+.najia-time h3, .najia-table caption {
+    font-size: 15px;
+    font-weight: 600;
+    color: #f0bf7a;
+}
+.najia-pillars {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px 6px;
+    margin-top: 9px;
+}
+.najia-pillars dt, .najia-note {
+    font-size: 13px;
+    color: #cbb8a4;
+    line-height: 1.55;
+}
+.najia-pillars dd { font-weight: 600; }
+.najia-note { margin: 7px 0; overflow-wrap: anywhere; }
+.najia-table {
+    table-layout: fixed;
+    width: 100%;
+    border-collapse: collapse;
+    margin: 13px 0 0;
+    font-size: 14px;
+}
+.najia-table caption { text-align: left; padding-bottom: 7px; }
+.najia-table th, .najia-table td {
+    border-bottom: 1px solid #503c2c;
+    padding: 9px 8px;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+.najia-table thead th {
+    background: #33251b;
+    color: #f0bf7a;
+    font-weight: 600;
+}
+.najia-table .najia-position { width: 5.5em; }
+.najia-table td + td, .najia-table thead th:nth-child(3) { border-left: 1px solid #503c2c; }
+.najia-table tbody tr:nth-child(even) { background: #211812; }
+.najia-spirit, .najia-hidden-spirit {
+    display: block;
+    font-size: 13px;
+    font-weight: 400;
+    color: #cbb8a4;
+    margin-top: 3px;
+}
+.najia-line-head {
+    min-height: 18px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 7px;
+    margin-bottom: 3px;
+}
+.najia-glyph {
+    display: inline-block;
+    width: 46px;
+    height: 3px;
+    border-radius: 2px;
+    background: currentColor;
+    flex: none;
+}
+.najia-glyph.is-yin {
+    background: linear-gradient(to right, currentColor 40%, transparent 40% 60%, currentColor 60%);
+}
+.najia-moving .najia-glyph, .najia-motion, .najia-mark { color: #f0bf7a; }
+.najia-motion, .najia-mark { font-size: 12px; font-weight: 600; }
+.najia-line-details { line-height: 1.5; }
+.najia-line-details > span { display: inline-block; white-space: nowrap; }
+.najia-hidden-spirit { border-left: 2px solid #91643b; padding-left: 6px; }
+.najia-rules {
+    color: #cbb8a4;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+.najia-rules summary { color: #f0bf7a; cursor: pointer; }
+@media (max-width: 420px) {
+    .najia-table th, .najia-table td { padding: 8px 5px; }
+    .najia-table .najia-position { width: 3.25em; }
+    .najia-glyph { width: 40px; }
+}
+.najia-palace {
+    display: block;
+    font-size: 13px;
+    font-weight: 400;
+    color: #cbb8a4;
+    margin-top: 3px;
+}

@@ -94,19 +94,34 @@
             <div class="card-sub" id="resultTime"></div>
             <div class="card-sub hidden" id="historySaveWarning">⚠️ 本次结果未保存至历史记录</div>
 
-            <div class="result-grid">
-                <div class="result-item"><div class="label">本卦</div><div class="value" id="resultBenGua">—</div></div>
-                <div class="result-item"><div class="label">变卦</div><div class="value" id="resultBianGua">—</div></div>
-                <div class="result-item"><div class="label">动爻</div><div class="value" id="resultDongYao">无</div></div>
-                <div class="result-item"><div class="label">卦象</div><div class="value" id="resultGuaXiang">—</div></div>
+            <div class="result-tabs" role="tablist" aria-label="卦象结果模式">
+                <button class="btn" type="button" role="tab" id="simpleResultTab" aria-selected="true" aria-controls="simpleResult">简易</button>
+                <button class="btn" type="button" role="tab" id="najiaResultTab" aria-selected="false" aria-controls="najiaResult" tabindex="-1">纳甲</button>
             </div>
+            <p class="najia-note hidden" id="najiaStatus" role="status"></p>
+            <button type="button" class="btn btn-secondary btn-sm hidden" id="najiaRetry"></button>
+            <section id="simpleResult" role="tabpanel" aria-labelledby="simpleResultTab" tabindex="0">
+                <div class="result-grid">
+                    <div class="result-item"><div class="label">本卦</div><div class="value" id="resultBenGua">—</div></div>
+                    <div class="result-item"><div class="label">变卦</div><div class="value" id="resultBianGua">—</div></div>
+                    <div class="result-item"><div class="label">动爻</div><div class="value" id="resultDongYao">无</div></div>
+                    <div class="result-item"><div class="label">卦象</div><div class="value" id="resultGuaXiang">—</div></div>
+                </div>
 
-            <div class="result-yao-detail" id="resultYaoDetail"></div>
+                <div class="result-yao-detail" id="resultYaoDetail"></div>
 
-            <div class="copy-area">
-                <button class="btn btn-primary" onclick="copyResult(this)">📋 复制卦象</button>
-                <button class="btn btn-secondary" onclick="resetAll()">🔄 重新起卦</button>
-            </div>
+                <div class="copy-area">
+                    <button class="btn btn-primary" onclick="copyResult(this)">📋 复制卦象</button>
+                    <button class="btn btn-secondary" onclick="resetAll()">🔄 重新起卦</button>
+                </div>
+            </section>
+            <section class="hidden" id="najiaResult" role="tabpanel" aria-labelledby="najiaResultTab" tabindex="0">
+                <div id="najiaChart"></div>
+                <div class="copy-area">
+                    <button class="btn btn-primary" type="button" id="copyNajiaButton" disabled>复制完整纳甲排盘</button>
+                    <button class="btn btn-secondary" type="button" onclick="resetAll()">🔄 重新起卦</button>
+                </div>
+            </section>
             <div class="hidden" id="manualCopy">
                 <label class="card-sub" for="manualCopyText">自动复制失败，请选中文本并手动复制。</label>
                 <textarea class="question-input" id="manualCopyText" rows="8" readonly></textarea>
