@@ -15,3 +15,10 @@ prototypes/r5-coin/vendor/LICENSE
 prototypes/r5-coin-contact/contact.js
 prototypes/r5-coin-contact/throw-motion.js
 prototypes/r5-coin-contact-timing/playback.js
+najia-result.mjs
+najia-static.mjs
+najia-time.mjs
+najia-time-terms.mjs
+vendor/tyme4ts/index.mjs
+vendor/tyme4ts/LICENSE
+vendor/tyme4ts/package-lock-info.json

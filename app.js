@@ -273,6 +273,8 @@ function saveHistory(question, benGua, bianGua, dongPos, types) {
         id: Date.now(),
         time: new Date().toLocaleString('zh-CN', { hour12: false }),
         startedAt: state.startedAt,
+        schemaVersion: 1,
+        najiaProfileId,
         question: question,
         benGua: benGua.name,
         bianGua: dongPos.length > 0 ? bianGua.name : '静卦',
@@ -351,7 +353,7 @@ function restoreHistory(id) {
     state.step = 6;
     setCastingPhase('complete');
 
-    showResultWithData(entry.question, types, benGua, bianGua, dongPos);
+    showResultWithData(entry.question, types, benGua, bianGua, dongPos, entry);
     closeModal('historyModal', resultHeading);
     showToast('📜 已恢复历史卦象');
 }
@@ -707,6 +709,7 @@ function startCasting() {
     if (stepQ.classList.contains('hidden')) return;
     const q = qInput.value.trim();
     if (!q) { showToast('⚠️ 请先输入你想问的问题'); return; }
+    resetResultView();
     state.question = q;
     state.startedAt = captureCastingTime();
     state.legacySavedAt = null;
@@ -897,6 +900,214 @@ function recordYao(yaoType) {
 // ===== 显示结果 =====
 // ================================================================
 
+const najiaProfileId = 'jingfang-najia-v1';
+const najiaProfiles = new Map([[najiaProfileId, Object.freeze({
+    staticId: 'jingfang-najia-static-v1',
+    timeId: 'jingfang-najia-time-v1',
+})]]);
+let najiaResult = null;
+let resultMode = 'simple';
+let najiaRetryCount = 0;
+const najiaModules = new Map();
+
+function loadNajiaModule(path) {
+    if (!najiaModules.has(path)) najiaModules.set(path, import(path));
+    return najiaModules.get(path);
+}
+
+function retryNajiaModule(path) {
+    // Browsers remember rejected ESM loads by URL for the document lifetime.
+    najiaModules.set(path, import(path + '?retry=' + ++najiaRetryCount));
+}
+
+function resetResultView(record = null) {
+    najiaResult = record;
+    selectResultMode('simple');
+    $('najiaChart').replaceChildren();
+    $('copyNajiaButton').disabled = true;
+}
+
+function resultRecord(question, types, historyEntry) {
+    const legacy = historyEntry !== null && !Object.hasOwn(historyEntry, 'schemaVersion') &&
+        !Object.hasOwn(historyEntry, 'najiaProfileId');
+    const profileId = legacy || historyEntry === null ? najiaProfileId : historyEntry.najiaProfileId;
+    const profile = legacy || historyEntry === null || historyEntry.schemaVersion === 1
+        ? najiaProfiles.get(profileId) : undefined;
+    return {
+        question, types: Object.freeze([...types]), legacy, profile, hasHistory: historyEntry !== null,
+        simpleTime: describeCastingTime(state.startedAt, state.legacySavedAt),
+        startedAt: state.startedAt && typeof state.startedAt === 'object'
+            ? Object.freeze({ ...state.startedAt }) : state.startedAt,
+        castingTime: describeCastingTime(state.startedAt, null),
+    };
+}
+
+function selectResultMode(mode, moveFocus = false) {
+    resultMode = mode;
+    if (najiaResult) $('resultTime').textContent = najiaResult.simpleTime;
+    latestCopy = null;
+    $('manualCopy').classList.add('hidden');
+    $('manualCopyText').value = '';
+    for (const id of ['simple', 'najia']) {
+        const selected = id === mode;
+        const tab = $(id + 'ResultTab');
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        $(id + 'Result').classList.toggle('hidden', !selected);
+        if (selected && moveFocus) tab.focus();
+    }
+    const status = $('najiaStatus');
+    status.textContent = '';
+    status.classList.add('hidden');
+    $('najiaRetry').classList.add('hidden');
+    $('najiaRetry').onclick = null;
+}
+
+function showNajiaStatus(message, retryLabel, retry) {
+    const status = $('najiaStatus');
+    status.classList.toggle('hidden', !message);
+    status.textContent = message;
+    const button = $('najiaRetry');
+    button.classList.toggle('hidden', !retry);
+    button.textContent = retryLabel ?? '';
+    button.onclick = retry ?? null;
+}
+
+function deriveNajiaBase(types) {
+    const format = ({ name, shangGua, xiaGua }) => ({ name, upper: shangGua, lower: xiaGua });
+    const movingPositions = getDongYao(types);
+    return {
+        base: format(getBenGua(types)),
+        changed: movingPositions.length ? format(getBianGua(types)) : null,
+        movingPositions,
+    };
+}
+
+function showStaticFailure(record, message, retryPath) {
+    if (najiaResult !== record || resultMode !== 'najia') return;
+    const hasPanelFocus = $('najiaResult').contains(document.activeElement);
+    selectResultMode('simple', hasPanelFocus || document.activeElement === $('najiaResultTab'));
+    showNajiaStatus(message, '重试纳甲加载', retryPath ? () => {
+        retryNajiaModule(retryPath);
+        openNajiaResult(true);
+    } : null);
+}
+
+function updateNajiaView(record) {
+    if (najiaResult !== record || resultMode !== 'najia') return;
+    const copy = $('copyNajiaButton');
+    if (!record.chart) {
+        $('najiaChart').replaceChildren();
+        copy.disabled = true;
+        showNajiaStatus('正在加载纳甲排盘…');
+        return;
+    }
+
+    record.view = record.presentation.buildNajiaView(record, record.chart, record.time, record.zone);
+    $('resultTime').textContent = record.view.castingTime;
+    $('najiaChart').replaceChildren(record.presentation.renderNajia(record.view));
+    copy.disabled = !record.time;
+    const code = record.time?.error?.code;
+    if (code === 'TIME_MODULE') {
+        showNajiaStatus('', '重试时间加载', () => {
+            $('najiaResultTab').focus();
+            retryNajiaModule('./najia-time.mjs');
+            record.time = null;
+            loadNajiaTime(record);
+        });
+    } else if (code === 'CALENDAR_RESOURCE_UNAVAILABLE') {
+        showNajiaStatus(record.hasHistory ? '重新加载页面后，可从历史恢复此卦并重试历法。'
+            : '此卦未保存。重新打开页面前，可先复制当前静态排盘。',
+            '重新加载页面', record.hasHistory ? () => location.reload() : null);
+    } else {
+        showNajiaStatus(record.time ? '' : '正在补充四柱及六神…');
+    }
+}
+
+async function loadNajiaTime(record) {
+    updateNajiaView(record);
+    let timeModule;
+    try {
+        timeModule = await loadNajiaModule('./najia-time.mjs');
+    } catch {
+        record.time = { ok: false, error: { code: 'TIME_MODULE' } };
+        updateNajiaView(record);
+        return;
+    }
+    if (najiaResult !== record) return;
+    try {
+        record.time = await timeModule.computeNajiaTime(record.startedAt, { profileId: record.profile.timeId });
+    } catch {
+        record.time = { ok: false, error: { code: 'TIME_COMPUTATION' } };
+    }
+    if (najiaResult !== record) return;
+    if (record.time.ok) {
+        try {
+            record.zone = timeModule.auditNajiaTimeZone(record.startedAt);
+        } catch {
+            record.zone = { status: 'unverified' };
+        }
+    }
+    updateNajiaView(record);
+}
+
+async function openNajiaResult(moveFocus = false) {
+    const record = najiaResult;
+    if (!record || stepR.classList.contains('hidden')) return;
+    if (resultMode !== 'najia') selectResultMode('najia', moveFocus);
+    if (!record.profile) {
+        showStaticFailure(record, '此记录的纳甲规则版本未知，可继续查看简易结果。');
+        return;
+    }
+    updateNajiaView(record);
+    if (record.chart || record.loadingStatic) return;
+
+    record.loadingStatic = true;
+    let path = './najia-result.mjs';
+    try {
+        record.presentation = await loadNajiaModule(path);
+        if (najiaResult !== record) return;
+        path = './najia-static.mjs';
+        const engine = await loadNajiaModule(path);
+        if (najiaResult !== record) return;
+        path = null;
+        const chart = engine.computeStaticNajia(record.types, deriveNajiaBase, { profileId: record.profile.staticId });
+        if (!chart.ok) {
+            showStaticFailure(record, '纳甲排盘无法使用此记录的原始爻型或规则版本，可继续查看简易结果。');
+            return;
+        }
+        record.chart = chart;
+    } catch {
+        showStaticFailure(record, path ? '纳甲模块加载失败，可继续查看简易结果。'
+            : '静态纳甲计算失败，可继续查看简易结果。', path);
+        return;
+    } finally {
+        record.loadingStatic = false;
+    }
+    await loadNajiaTime(record);
+}
+
+function bindResultTabs() {
+    $('simpleResultTab').addEventListener('click', () => selectResultMode('simple'));
+    $('najiaResultTab').addEventListener('click', () => openNajiaResult());
+    for (const id of ['simple', 'najia']) {
+        $(id + 'ResultTab').addEventListener('keydown', event => {
+            const direction = ['ArrowLeft', 'ArrowRight'].includes(event.key);
+            if (!direction && !['Home', 'End'].includes(event.key)) return;
+            event.preventDefault();
+            if (event.key === 'Home' || (direction && id === 'najia')) selectResultMode('simple', true);
+            else openNajiaResult(true);
+        });
+    }
+    $('copyNajiaButton').addEventListener('click', () => {
+        const record = najiaResult;
+        if (resultMode !== 'najia' || !record?.view || !record.time) return;
+        copyResultText(record.presentation.formatNajiaText(record.view),
+            () => najiaResult === record && resultMode === 'najia',
+            () => showToast('📋 已复制完整纳甲排盘'));
+    });
+}
+
 function showResult() {
     const types = state.results;
     if (types.length !== 6) return;
@@ -906,6 +1117,7 @@ function showResult() {
     showResultWithData(state.question, types, benGua, bianGua, dongPos);
     resultHeading.focus();
     if (saveHistory(state.question, benGua, bianGua, dongPos, types)) {
+        najiaResult.hasHistory = true;
         showToast('🔮 卦象已生成！');
     } else {
         const warning = $('historySaveWarning');
@@ -914,7 +1126,8 @@ function showResult() {
     }
 }
 
-function showResultWithData(question, types, benGua, bianGua, dongPos) {
+function showResultWithData(question, types, benGua, bianGua, dongPos, historyEntry = null) {
+    resetResultView(resultRecord(question, types, historyEntry));
     hideThreeCoins();
     closeModal('aiModal');
     $('resultQuestion').textContent = question;
@@ -1000,9 +1213,16 @@ async function copyResult(opener) {
     const text = generateResultText(state.question, benGua, bianGua, dongPos, types,
         state.startedAt, state.legacySavedAt);
 
+    await copyResultText(text, () => state.results === types, () => {
+        showToast('📋 已复制！选择AI平台');
+        openModal('aiModal', $('aiModal').querySelector('.platform-grid button'), opener);
+    });
+}
+
+async function copyResultText(text, matchesResult, onSuccess) {
     const attempt = {};
     latestCopy = attempt;
-    const isCurrent = () => latestCopy === attempt && state.results === types;
+    const isCurrent = () => latestCopy === attempt && matchesResult() && !stepR.classList.contains('hidden');
     let copied = false;
     try {
         if (typeof navigator.clipboard?.writeText === 'function') {
@@ -1017,8 +1237,7 @@ async function copyResult(opener) {
 
     if (copied) {
         $('manualCopy').classList.add('hidden');
-        showToast('📋 已复制！选择AI平台');
-        openModal('aiModal', $('aiModal').querySelector('.platform-grid button'), opener);
+        onSuccess();
     } else {
         closeModal('aiModal');
         const field = $('manualCopyText');
@@ -1049,6 +1268,7 @@ function openAI(platform) {
 
 function resetAll() {
     closeModal('aiModal');
+    resetResultView();
     state.question = '';
     state.startedAt = null;
     state.legacySavedAt = null;
@@ -1068,6 +1288,7 @@ function resetAll() {
 
 loadHistory();
 document.addEventListener('DOMContentLoaded', function() {
+    bindResultTabs();
     switchMode('electronic');
     renderPlaceholder();
     prepareCoinImages().then(() => {

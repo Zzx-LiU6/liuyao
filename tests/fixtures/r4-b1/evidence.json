@@ -1,0 +1,90 @@
+{
+  "REF-W": {
+    "title": "野鹤六爻｜静态排盘数据",
+    "edition": "woniu336/liuyao，现代 TypeScript 实现",
+    "locator": "lib/liuyao/najia.ts，NAJIA_RULES、SIXTY_FOUR_HEXAGRAMS、伏神遍历及变卦排盘",
+    "revision": "e95ff9d61c552d05c803763f70ec0b7b579e5e65",
+    "url": "https://github.com/woniu336/liuyao/blob/e95ff9d61c552d05c803763f70ec0b7b579e5e65/lib/liuyao/najia.ts",
+    "originalChecked": false,
+    "reviewed": "核对固定提交的源码",
+    "supports": "八宫卦名、卦码、宫及宫内位序、世位；经卦纳甲及五行、六亲、伏神和变盘做法。",
+    "differenceOrLimit": "实现作者引用传统规则；现代规则表仅作夹具主要转录和比较来源。"
+  },
+  "REF-T": {
+    "title": "TaoracleHQ/najia｜静态规则",
+    "edition": "现代 TypeScript 库，源码声明移植 Python najia",
+    "locator": "src/const.ts、src/utils.ts 的 setShiYao、palace、soul、getNajia、getQin6；src/najia.ts 的 hidden",
+    "revision": "108d13a5a2c374376718d2df710c3711275a3c49",
+    "url": "https://github.com/TaoracleHQ/najia/tree/108d13a5a2c374376718d2df710c3711275a3c49/src",
+    "originalChecked": false,
+    "reviewed": "核对固定源码并在隔离目录运行纯辅助函数",
+    "supports": "利用内外卦位置关系推导世应、宫和魂类，与固定表形成跨实现比对。也提供纳甲及五行、六亲对照。",
+    "differenceOrLimit": "同一类伏神只选首位；移植与 Python 上游不独立，共享传统表谱，和 REF-W 是否还存在共同现代来源未证。"
+  },
+  "TEXT-PALACE": {
+    "title": "《增刪卜易》学习图谱",
+    "edition": "smallshieh/zengshan-buyi-learning-map，现代章节整理",
+    "locator": "theory/03 八宮、04 渾天甲子、05 六親歌、06 世應、07 動變、11 五行相生、12 五行相克",
+    "revision": "956a423a4956f4f2708fe5dce01bad873acfc3a3",
+    "url": "https://github.com/smallshieh/zengshan-buyi-learning-map/tree/956a423a4956f4f2708fe5dce01bad873acfc3a3/theory",
+    "originalChecked": false,
+    "reviewed": "核读章纲与规则表并与具名卦例对照",
+    "supports": "归宫、纳支顺序、世应进退、六亲及变爻依本卦宫。",
+    "differenceOrLimit": "不是古籍原文全本；八宫章节列举有省略，動變章一处把土生金示例误标兄弟，因此例子的六亲不能当标准答案。"
+  },
+  "TEXT-FU": {
+    "title": "《增刪卜易》飞伏神章节整理",
+    "edition": "smallshieh/zengshan-buyi-learning-map，现代章纲",
+    "locator": "theory/28 飛伏神章，定义及寻找伏神方法",
+    "revision": "956a423a4956f4f2708fe5dce01bad873acfc3a3",
+    "url": "https://github.com/smallshieh/zengshan-buyi-learning-map/blob/956a423a4956f4f2708fe5dce01bad873acfc3a3/theory/28_%E9%A3%9B%E4%BC%8F%E7%A5%9E%E7%AB%A0.md",
+    "originalChecked": false,
+    "reviewed": "核读整理文中的同位查找规则",
+    "supports": "缺而不现者从本宫纯卦寻，同位显爻为飞神。",
+    "differenceOrLimit": "整理文讲取用神情境。本产品显示所有缺亲及只按本卦显爻查缺来自用户确认，不借此宣称为古籍唯一做法。"
+  },
+  "CASE-QIAN": {
+    "title": "乾之小畜，占父近病",
+    "edition": "《增删卜易卦例初探》归录资料，野鹤六爻现代转录集",
+    "locator": "public/data/zengshan-cases.json，id 1，辰月戊申日，乾之小畜；仅取所记卦、动位及父母未土等排盘信息",
+    "revision": "e95ff9d61c552d05c803763f70ec0b7b579e5e65",
+    "url": "https://github.com/woniu336/liuyao/blob/e95ff9d61c552d05c803763f70ec0b7b579e5e65/public/data/zengshan-cases.json",
+    "originalChecked": false,
+    "reviewed": "核读归录条目内原例转述，原书影印页未见",
+    "supports": "四爻午火发动，变出未土父母；乾盘世戌、应辰。变卦独立宫与全六位并非原例逐字段转录。",
+    "differenceOrLimit": "条目的现代公历示例和解卦评论不作为本轮依据；与 REF-W 同仓库，但所引用的是具名旧例，未证明转录链。"
+  },
+  "CASE-FU": {
+    "title": "复之震，卯月己卯日弟占兄",
+    "edition": "《增刪卜易》五行相生章，smallshieh 学习图谱具名卦例",
+    "locator": "cases/六親/case_001_六親_unknown.md，原文短句、并列卦象表、出处",
+    "revision": "956a423a4956f4f2708fe5dce01bad873acfc3a3",
+    "url": "https://github.com/smallshieh/zengshan-buyi-learning-map/blob/956a423a4956f4f2708fe5dce01bad873acfc3a3/cases/%E5%85%AD%E8%A6%AA/case_001_%E5%85%AD%E8%A6%AA_unknown.md",
+    "originalChecked": false,
+    "reviewed": "核读可访问的原文引句及现代转录的双盘表，不等同原刊影印",
+    "supports": "复四爻丑土兄弟化震四爻午火父母，主卦世一应四、变盘自身世六应三。双盘列的关系依本卦。",
+    "differenceOrLimit": "盘面不逐项列纳干或伏神，仅用可见字段建立具名卦例锚点。"
+  },
+  "POLICY": {
+    "title": "R4-B1 用户确认的产品口径",
+    "edition": "jingfang-najia-static-v1",
+    "locator": "R4-B1 接口契约与决策记录",
+    "revision": null,
+    "url": "../../../docs/audits/R4-B1-static-contract.md",
+    "originalChecked": false,
+    "reviewed": "按任务中的确认条目固化",
+    "supports": "本宫六亲、独立变宫与世应、全动位标识、所有缺亲伏神、无变卦用 null。",
+    "differenceOrLimit": "产品规则，不用于证明历史原刊正确性。"
+  },
+  "REF-Y": {
+    "title": "YiGram 纳甲公开规则表",
+    "edition": "AdrienSterling/yigram-najia-rules，现代 Python 数据导出的审计表",
+    "locator": "rules/palace-and-generation.md、najia-branches.md、six-relatives.md",
+    "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
+    "url": "https://github.com/AdrienSterling/yigram-najia-rules/tree/0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9/rules",
+    "originalChecked": false,
+    "reviewed": "对照固定提交的 64 宫/世应、48 个内外纳支五行、5×5 六亲格",
+    "supports": "八宫与世应、十二支五行和内外纳支、六亲关系方向。",
+    "differenceOrLimit": "六亲文档援引《卜筮正宗》但未提供本轮能核对的版本页码。内外表仅列地支，不能证纳干，也不能证伏神。"
+  }
+}

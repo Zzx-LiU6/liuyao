@@ -1,0 +1,1069 @@
+{
+  "schemaVersion": 1,
+  "profileId": "jingfang-najia-static-v1",
+  "status": "candidate",
+  "cases": [
+    {
+      "id": "qian-static",
+      "baseCode": "111111",
+      "movingPositions": [],
+      "tags": [
+        "静卦",
+        "纯乾"
+      ],
+      "evidence": [
+        "REF-W"
+      ],
+      "types": [
+        "少阳",
+        "少阳",
+        "少阳",
+        "少阳",
+        "少阳",
+        "少阳"
+      ],
+      "changed": null
+    },
+    {
+      "id": "kun-static",
+      "baseCode": "000000",
+      "movingPositions": [],
+      "tags": [
+        "静卦",
+        "纯坤"
+      ],
+      "evidence": [
+        "REF-W"
+      ],
+      "types": [
+        "少阴",
+        "少阴",
+        "少阴",
+        "少阴",
+        "少阴",
+        "少阴"
+      ],
+      "changed": null
+    },
+    {
+      "id": "qian-xiaochu",
+      "baseCode": "111111",
+      "movingPositions": [
+        4
+      ],
+      "tags": [
+        "单动",
+        "异宫",
+        "异五行",
+        "静位纳甲变化",
+        "独立世应不同"
+      ],
+      "evidence": [
+        "CASE-QIAN",
+        "REF-W",
+        "POLICY"
+      ],
+      "types": [
+        "少阳",
+        "少阳",
+        "少阳",
+        "老阳",
+        "少阳",
+        "少阳"
+      ],
+      "changed": {
+        "code": "111011",
+        "name": "风天小畜",
+        "upper": "巽",
+        "lower": "乾",
+        "palace": "巽",
+        "palaceElement": "木",
+        "category": "一世",
+        "shi": 1,
+        "ying": 4,
+        "relationBasisPalace": "乾",
+        "relationBasisElement": "金",
+        "lines": [
+          {
+            "position": 1,
+            "yinYang": "阳",
+            "stem": "甲",
+            "branch": "子",
+            "element": "水",
+            "relation": "子孙",
+            "marker": "世",
+            "independentRelation": "父母",
+            "moving": false
+          },
+          {
+            "position": 2,
+            "yinYang": "阳",
+            "stem": "甲",
+            "branch": "寅",
+            "element": "木",
+            "relation": "妻财",
+            "marker": null,
+            "independentRelation": "兄弟",
+            "moving": false
+          },
+          {
+            "position": 3,
+            "yinYang": "阳",
+            "stem": "甲",
+            "branch": "辰",
+            "element": "土",
+            "relation": "父母",
+            "marker": null,
+            "independentRelation": "妻财",
+            "moving": false
+          },
+          {
+            "position": 4,
+            "yinYang": "阴",
+            "stem": "辛",
+            "branch": "未",
+            "element": "土",
+            "relation": "父母",
+            "marker": "应",
+            "independentRelation": "妻财",
+            "moving": true
+          },
+          {
+            "position": 5,
+            "yinYang": "阳",
+            "stem": "辛",
+            "branch": "巳",
+            "element": "火",
+            "relation": "官鬼",
+            "marker": null,
+            "independentRelation": "子孙",
+            "moving": false
+          },
+          {
+            "position": 6,
+            "yinYang": "阳",
+            "stem": "辛",
+            "branch": "卯",
+            "element": "木",
+            "relation": "妻财",
+            "marker": null,
+            "independentRelation": "兄弟",
+            "moving": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "qian-gou",
+      "baseCode": "111111",
+      "movingPositions": [
+        1
+      ],
+      "tags": [
+        "单动",
+        "同宫",
+        "独立世应不同"
+      ],
+      "evidence": [
+        "REF-W",
+        "POLICY"
+      ],
+      "types": [
+        "老阳",
+        "少阳",
+        "少阳",
+        "少阳",
+        "少阳",
+        "少阳"
+      ],
+      "changed": {
+        "code": "011111",
+        "name": "天风姤",
+        "upper": "乾",
+        "lower": "巽",
+        "palace": "乾",
+        "palaceElement": "金",
+        "category": "一世",
+        "shi": 1,
+        "ying": 4,
+        "relationBasisPalace": "乾",
+        "relationBasisElement": "金",
+        "lines": [
+          {
+            "position": 1,
+            "yinYang": "阴",
+            "stem": "辛",
+            "branch": "丑",
+            "element": "土",
+            "relation": "父母",
+            "marker": "世",
+            "independentRelation": "父母",
+            "moving": true
+          },
+          {
+            "position": 2,
+            "yinYang": "阳",
+            "stem": "辛",
+            "branch": "亥",
+            "element": "水",
+            "relation": "子孙",
+            "marker": null,
+            "independentRelation": "子孙",
+            "moving": false
+          },
+          {
+            "position": 3,
+            "yinYang": "阳",
+            "stem": "辛",
+            "branch": "酉",
+            "element": "金",
+            "relation": "兄弟",
+            "marker": null,
+            "independentRelation": "兄弟",
+            "moving": false
+          },
+          {
+            "position": 4,
+            "yinYang": "阳",
+            "stem": "壬",
+            "branch": "午",
+            "element": "火",
+            "relation": "官鬼",
+            "marker": "应",
+            "independentRelation": "官鬼",
+            "moving": false
+          },
+          {
+            "position": 5,
+            "yinYang": "阳",
+            "stem": "壬",
+            "branch": "申",
+            "element": "金",
+            "relation": "兄弟",
+            "marker": null,
+            "independentRelation": "兄弟",
+            "moving": false
+          },
+          {
+            "position": 6,
+            "yinYang": "阳",
+            "stem": "壬",
+            "branch": "戌",
+            "element": "土",
+            "relation": "父母",
+            "marker": null,
+            "independentRelation": "父母",
+            "moving": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "qian-xun",
+      "baseCode": "111111",
+      "movingPositions": [
+        1,
+        4
+      ],
+      "tags": [
+        "多动",
+        "异宫",
+        "异五行"
+      ],
+      "evidence": [
+        "REF-W",
+        "POLICY"
+      ],
+      "types": [
+        "老阳",
+        "少阳",
+        "少阳",
+        "老阳",
+        "少阳",
+        "少阳"
+      ],
+      "changed": {
+        "code": "011011",
+        "name": "巽为风",
+        "upper": "巽",
+        "lower": "巽",
+        "palace": "巽",
+        "palaceElement": "木",
+        "category": "本宫",
+        "shi": 6,
+        "ying": 3,
+        "relationBasisPalace": "乾",
+        "relationBasisElement": "金",
+        "lines": [
+          {
+            "position": 1,
+            "yinYang": "阴",
+            "stem": "辛",
+            "branch": "丑",
+            "element": "土",
+            "relation": "父母",
+            "marker": null,
+            "independentRelation": "妻财",
+            "moving": true
+          },
+          {
+            "position": 2,
+            "yinYang": "阳",
+            "stem": "辛",
+            "branch": "亥",
+            "element": "水",
+            "relation": "子孙",
+            "marker": null,
+            "independentRelation": "父母",
+            "moving": false
+          },
+          {
+            "position": 3,
+            "yinYang": "阳",
+            "stem": "辛",
+            "branch": "酉",
+            "element": "金",
+            "relation": "兄弟",
+            "marker": "应",
+            "independentRelation": "官鬼",
+            "moving": false
+          },
+          {
+            "position": 4,
+            "yinYang": "阴",
+            "stem": "辛",
+            "branch": "未",
+            "element": "土",
+            "relation": "父母",
+            "marker": null,
+            "independentRelation": "妻财",
+            "moving": true
+          },
+          {
+            "position": 5,
+            "yinYang": "阳",
+            "stem": "辛",
+            "branch": "巳",
+            "element": "火",
+            "relation": "官鬼",
+            "marker": null,
+            "independentRelation": "子孙",
+            "moving": false
+          },
+          {
+            "position": 6,
+            "yinYang": "阳",
+            "stem": "辛",
+            "branch": "卯",
+            "element": "木",
+            "relation": "妻财",
+            "marker": "世",
+            "independentRelation": "兄弟",
+            "moving": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "qian-kun",
+      "baseCode": "111111",
+      "movingPositions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "tags": [
+        "全动",
+        "异宫",
+        "异五行",
+        "纯乾",
+        "纯坤"
+      ],
+      "evidence": [
+        "REF-W",
+        "POLICY"
+      ],
+      "types": [
+        "老阳",
+        "老阳",
+        "老阳",
+        "老阳",
+        "老阳",
+        "老阳"
+      ],
+      "changed": {
+        "code": "000000",
+        "name": "坤为地",
+        "upper": "坤",
+        "lower": "坤",
+        "palace": "坤",
+        "palaceElement": "土",
+        "category": "本宫",
+        "shi": 6,
+        "ying": 3,
+        "relationBasisPalace": "乾",
+        "relationBasisElement": "金",
+        "lines": [
+          {
+            "position": 1,
+            "yinYang": "阴",
+            "stem": "乙",
+            "branch": "未",
+            "element": "土",
+            "relation": "父母",
+            "marker": null,
+            "independentRelation": "兄弟",
+            "moving": true
+          },
+          {
+            "position": 2,
+            "yinYang": "阴",
+            "stem": "乙",
+            "branch": "巳",
+            "element": "火",
+            "relation": "官鬼",
+            "marker": null,
+            "independentRelation": "父母",
+            "moving": true
+          },
+          {
+            "position": 3,
+            "yinYang": "阴",
+            "stem": "乙",
+            "branch": "卯",
+            "element": "木",
+            "relation": "妻财",
+            "marker": "应",
+            "independentRelation": "官鬼",
+            "moving": true
+          },
+          {
+            "position": 4,
+            "yinYang": "阴",
+            "stem": "癸",
+            "branch": "丑",
+            "element": "土",
+            "relation": "父母",
+            "marker": null,
+            "independentRelation": "兄弟",
+            "moving": true
+          },
+          {
+            "position": 5,
+            "yinYang": "阴",
+            "stem": "癸",
+            "branch": "亥",
+            "element": "水",
+            "relation": "子孙",
+            "marker": null,
+            "independentRelation": "妻财",
+            "moving": true
+          },
+          {
+            "position": 6,
+            "yinYang": "阴",
+            "stem": "癸",
+            "branch": "酉",
+            "element": "金",
+            "relation": "兄弟",
+            "marker": "世",
+            "independentRelation": "子孙",
+            "moving": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "gou-static",
+      "baseCode": "011111",
+      "movingPositions": [],
+      "tags": [
+        "静卦",
+        "缺妻财",
+        "同位伏神"
+      ],
+      "evidence": [
+        "REF-W",
+        "TEXT-FU",
+        "POLICY"
+      ],
+      "types": [
+        "少阴",
+        "少阳",
+        "少阳",
+        "少阳",
+        "少阳",
+        "少阳"
+      ],
+      "changed": null
+    },
+    {
+      "id": "gou-qian",
+      "baseCode": "011111",
+      "movingPositions": [
+        1
+      ],
+      "tags": [
+        "单动",
+        "同宫",
+        "变盘补足本卦伏亲"
+      ],
+      "evidence": [
+        "REF-W",
+        "TEXT-FU",
+        "POLICY"
+      ],
+      "types": [
+        "老阴",
+        "少阳",
+        "少阳",
+        "少阳",
+        "少阳",
+        "少阳"
+      ],
+      "changed": {
+        "code": "111111",
+        "name": "乾为天",
+        "upper": "乾",
+        "lower": "乾",
+        "palace": "乾",
+        "palaceElement": "金",
+        "category": "本宫",
+        "shi": 6,
+        "ying": 3,
+        "relationBasisPalace": "乾",
+        "relationBasisElement": "金",
+        "lines": [
+          {
+            "position": 1,
+            "yinYang": "阳",
+            "stem": "甲",
+            "branch": "子",
+            "element": "水",
+            "relation": "子孙",
+            "marker": null,
+            "independentRelation": "子孙",
+            "moving": true
+          },
+          {
+            "position": 2,
+            "yinYang": "阳",
+            "stem": "甲",
+            "branch": "寅",
+            "element": "木",
+            "relation": "妻财",
+            "marker": null,
+            "independentRelation": "妻财",
+            "moving": false
+          },
+          {
+            "position": 3,
+            "yinYang": "阳",
+            "stem": "甲",
+            "branch": "辰",
+            "element": "土",
+            "relation": "父母",
+            "marker": "应",
+            "independentRelation": "父母",
+            "moving": false
+          },
+          {
+            "position": 4,
+            "yinYang": "阳",
+            "stem": "壬",
+            "branch": "午",
+            "element": "火",
+            "relation": "官鬼",
+            "marker": null,
+            "independentRelation": "官鬼",
+            "moving": false
+          },
+          {
+            "position": 5,
+            "yinYang": "阳",
+            "stem": "壬",
+            "branch": "申",
+            "element": "金",
+            "relation": "兄弟",
+            "marker": null,
+            "independentRelation": "兄弟",
+            "moving": false
+          },
+          {
+            "position": 6,
+            "yinYang": "阳",
+            "stem": "壬",
+            "branch": "戌",
+            "element": "土",
+            "relation": "父母",
+            "marker": "世",
+            "independentRelation": "父母",
+            "moving": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "fu-zhen",
+      "baseCode": "100000",
+      "movingPositions": [
+        4
+      ],
+      "tags": [
+        "单动",
+        "异宫",
+        "异五行",
+        "独立世应不同"
+      ],
+      "evidence": [
+        "CASE-FU",
+        "REF-W",
+        "POLICY"
+      ],
+      "types": [
+        "少阳",
+        "少阴",
+        "少阴",
+        "老阴",
+        "少阴",
+        "少阴"
+      ],
+      "changed": {
+        "code": "100100",
+        "name": "震为雷",
+        "upper": "震",
+        "lower": "震",
+        "palace": "震",
+        "palaceElement": "木",
+        "category": "本宫",
+        "shi": 6,
+        "ying": 3,
+        "relationBasisPalace": "坤",
+        "relationBasisElement": "土",
+        "lines": [
+          {
+            "position": 1,
+            "yinYang": "阳",
+            "stem": "庚",
+            "branch": "子",
+            "element": "水",
+            "relation": "妻财",
+            "marker": null,
+            "independentRelation": "父母",
+            "moving": false
+          },
+          {
+            "position": 2,
+            "yinYang": "阴",
+            "stem": "庚",
+            "branch": "寅",
+            "element": "木",
+            "relation": "官鬼",
+            "marker": null,
+            "independentRelation": "兄弟",
+            "moving": false
+          },
+          {
+            "position": 3,
+            "yinYang": "阴",
+            "stem": "庚",
+            "branch": "辰",
+            "element": "土",
+            "relation": "兄弟",
+            "marker": "应",
+            "independentRelation": "妻财",
+            "moving": false
+          },
+          {
+            "position": 4,
+            "yinYang": "阳",
+            "stem": "庚",
+            "branch": "午",
+            "element": "火",
+            "relation": "父母",
+            "marker": null,
+            "independentRelation": "子孙",
+            "moving": true
+          },
+          {
+            "position": 5,
+            "yinYang": "阴",
+            "stem": "庚",
+            "branch": "申",
+            "element": "金",
+            "relation": "子孙",
+            "marker": null,
+            "independentRelation": "官鬼",
+            "moving": false
+          },
+          {
+            "position": 6,
+            "yinYang": "阴",
+            "stem": "庚",
+            "branch": "戌",
+            "element": "土",
+            "relation": "兄弟",
+            "marker": "世",
+            "independentRelation": "妻财",
+            "moving": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "qian-youhun",
+      "baseCode": "000101",
+      "movingPositions": [],
+      "tags": [
+        "静卦",
+        "游魂"
+      ],
+      "evidence": [
+        "TEXT-PALACE",
+        "REF-W"
+      ],
+      "types": [
+        "少阴",
+        "少阴",
+        "少阴",
+        "少阳",
+        "少阴",
+        "少阳"
+      ],
+      "changed": null
+    },
+    {
+      "id": "qian-guihun",
+      "baseCode": "111101",
+      "movingPositions": [],
+      "tags": [
+        "静卦",
+        "归魂"
+      ],
+      "evidence": [
+        "TEXT-PALACE",
+        "REF-W"
+      ],
+      "types": [
+        "少阳",
+        "少阳",
+        "少阳",
+        "少阳",
+        "少阴",
+        "少阳"
+      ],
+      "changed": null
+    },
+    {
+      "id": "kan-youhun",
+      "baseCode": "101000",
+      "movingPositions": [],
+      "tags": [
+        "静卦",
+        "游魂"
+      ],
+      "evidence": [
+        "TEXT-PALACE",
+        "REF-W"
+      ],
+      "types": [
+        "少阳",
+        "少阴",
+        "少阳",
+        "少阴",
+        "少阴",
+        "少阴"
+      ],
+      "changed": null
+    },
+    {
+      "id": "kan-guihun",
+      "baseCode": "010000",
+      "movingPositions": [],
+      "tags": [
+        "静卦",
+        "归魂"
+      ],
+      "evidence": [
+        "TEXT-PALACE",
+        "REF-W"
+      ],
+      "types": [
+        "少阴",
+        "少阳",
+        "少阴",
+        "少阴",
+        "少阴",
+        "少阴"
+      ],
+      "changed": null
+    },
+    {
+      "id": "gen-youhun",
+      "baseCode": "110011",
+      "movingPositions": [],
+      "tags": [
+        "静卦",
+        "游魂"
+      ],
+      "evidence": [
+        "TEXT-PALACE",
+        "REF-W"
+      ],
+      "types": [
+        "少阳",
+        "少阳",
+        "少阴",
+        "少阴",
+        "少阳",
+        "少阳"
+      ],
+      "changed": null
+    },
+    {
+      "id": "gen-guihun",
+      "baseCode": "001011",
+      "movingPositions": [],
+      "tags": [
+        "静卦",
+        "归魂"
+      ],
+      "evidence": [
+        "TEXT-PALACE",
+        "REF-W"
+      ],
+      "types": [
+        "少阴",
+        "少阴",
+        "少阳",
+        "少阴",
+        "少阳",
+        "少阳"
+      ],
+      "changed": null
+    },
+    {
+      "id": "zhen-youhun",
+      "baseCode": "011110",
+      "movingPositions": [],
+      "tags": [
+        "静卦",
+        "游魂"
+      ],
+      "evidence": [
+        "TEXT-PALACE",
+        "REF-W"
+      ],
+      "types": [
+        "少阴",
+        "少阳",
+        "少阳",
+        "少阳",
+        "少阳",
+        "少阴"
+      ],
+      "changed": null
+    },
+    {
+      "id": "zhen-guihun",
+      "baseCode": "100110",
+      "movingPositions": [],
+      "tags": [
+        "静卦",
+        "归魂"
+      ],
+      "evidence": [
+        "TEXT-PALACE",
+        "REF-W"
+      ],
+      "types": [
+        "少阳",
+        "少阴",
+        "少阴",
+        "少阳",
+        "少阳",
+        "少阴"
+      ],
+      "changed": null
+    },
+    {
+      "id": "xun-youhun",
+      "baseCode": "100001",
+      "movingPositions": [],
+      "tags": [
+        "静卦",
+        "游魂"
+      ],
+      "evidence": [
+        "TEXT-PALACE",
+        "REF-W"
+      ],
+      "types": [
+        "少阳",
+        "少阴",
+        "少阴",
+        "少阴",
+        "少阴",
+        "少阳"
+      ],
+      "changed": null
+    },
+    {
+      "id": "xun-guihun",
+      "baseCode": "011001",
+      "movingPositions": [],
+      "tags": [
+        "静卦",
+        "归魂"
+      ],
+      "evidence": [
+        "TEXT-PALACE",
+        "REF-W"
+      ],
+      "types": [
+        "少阴",
+        "少阳",
+        "少阳",
+        "少阴",
+        "少阴",
+        "少阳"
+      ],
+      "changed": null
+    },
+    {
+      "id": "li-youhun",
+      "baseCode": "010111",
+      "movingPositions": [],
+      "tags": [
+        "静卦",
+        "游魂"
+      ],
+      "evidence": [
+        "TEXT-PALACE",
+        "REF-W"
+      ],
+      "types": [
+        "少阴",
+        "少阳",
+        "少阴",
+        "少阳",
+        "少阳",
+        "少阳"
+      ],
+      "changed": null
+    },
+    {
+      "id": "li-guihun",
+      "baseCode": "101111",
+      "movingPositions": [],
+      "tags": [
+        "静卦",
+        "归魂"
+      ],
+      "evidence": [
+        "TEXT-PALACE",
+        "REF-W"
+      ],
+      "types": [
+        "少阳",
+        "少阴",
+        "少阳",
+        "少阳",
+        "少阳",
+        "少阳"
+      ],
+      "changed": null
+    },
+    {
+      "id": "kun-youhun",
+      "baseCode": "111010",
+      "movingPositions": [],
+      "tags": [
+        "静卦",
+        "游魂"
+      ],
+      "evidence": [
+        "TEXT-PALACE",
+        "REF-W"
+      ],
+      "types": [
+        "少阳",
+        "少阳",
+        "少阳",
+        "少阴",
+        "少阳",
+        "少阴"
+      ],
+      "changed": null
+    },
+    {
+      "id": "kun-guihun",
+      "baseCode": "000010",
+      "movingPositions": [],
+      "tags": [
+        "静卦",
+        "归魂"
+      ],
+      "evidence": [
+        "TEXT-PALACE",
+        "REF-W"
+      ],
+      "types": [
+        "少阴",
+        "少阴",
+        "少阴",
+        "少阴",
+        "少阳",
+        "少阴"
+      ],
+      "changed": null
+    },
+    {
+      "id": "dui-youhun",
+      "baseCode": "001100",
+      "movingPositions": [],
+      "tags": [
+        "静卦",
+        "游魂"
+      ],
+      "evidence": [
+        "TEXT-PALACE",
+        "REF-W"
+      ],
+      "types": [
+        "少阴",
+        "少阴",
+        "少阳",
+        "少阳",
+        "少阴",
+        "少阴"
+      ],
+      "changed": null
+    },
+    {
+      "id": "dui-guihun",
+      "baseCode": "110100",
+      "movingPositions": [],
+      "tags": [
+        "静卦",
+        "归魂"
+      ],
+      "evidence": [
+        "TEXT-PALACE",
+        "REF-W"
+      ],
+      "types": [
+        "少阳",
+        "少阳",
+        "少阴",
+        "少阳",
+        "少阴",
+        "少阴"
+      ],
+      "changed": null
+    }
+  ]
+}

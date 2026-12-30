@@ -1,0 +1,359 @@
+[
+  {
+    "id": "qian-static",
+    "baseCode": "111111",
+    "movingPositions": [],
+    "tags": [
+      "静卦",
+      "纯乾"
+    ],
+    "evidence": [
+      "REF-W"
+    ]
+  },
+  {
+    "id": "kun-static",
+    "baseCode": "000000",
+    "movingPositions": [],
+    "tags": [
+      "静卦",
+      "纯坤"
+    ],
+    "evidence": [
+      "REF-W"
+    ]
+  },
+  {
+    "id": "qian-xiaochu",
+    "baseCode": "111111",
+    "movingPositions": [
+      4
+    ],
+    "tags": [
+      "单动",
+      "异宫",
+      "异五行",
+      "静位纳甲变化",
+      "独立世应不同"
+    ],
+    "evidence": [
+      "CASE-QIAN",
+      "REF-W",
+      "POLICY"
+    ]
+  },
+  {
+    "id": "qian-gou",
+    "baseCode": "111111",
+    "movingPositions": [
+      1
+    ],
+    "tags": [
+      "单动",
+      "同宫",
+      "独立世应不同"
+    ],
+    "evidence": [
+      "REF-W",
+      "POLICY"
+    ]
+  },
+  {
+    "id": "qian-xun",
+    "baseCode": "111111",
+    "movingPositions": [
+      1,
+      4
+    ],
+    "tags": [
+      "多动",
+      "异宫",
+      "异五行"
+    ],
+    "evidence": [
+      "REF-W",
+      "POLICY"
+    ]
+  },
+  {
+    "id": "qian-kun",
+    "baseCode": "111111",
+    "movingPositions": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "tags": [
+      "全动",
+      "异宫",
+      "异五行",
+      "纯乾",
+      "纯坤"
+    ],
+    "evidence": [
+      "REF-W",
+      "POLICY"
+    ]
+  },
+  {
+    "id": "gou-static",
+    "baseCode": "011111",
+    "movingPositions": [],
+    "tags": [
+      "静卦",
+      "缺妻财",
+      "同位伏神"
+    ],
+    "evidence": [
+      "REF-W",
+      "TEXT-FU",
+      "POLICY"
+    ]
+  },
+  {
+    "id": "gou-qian",
+    "baseCode": "011111",
+    "movingPositions": [
+      1
+    ],
+    "tags": [
+      "单动",
+      "同宫",
+      "变盘补足本卦伏亲"
+    ],
+    "evidence": [
+      "REF-W",
+      "TEXT-FU",
+      "POLICY"
+    ]
+  },
+  {
+    "id": "fu-zhen",
+    "baseCode": "100000",
+    "movingPositions": [
+      4
+    ],
+    "tags": [
+      "单动",
+      "异宫",
+      "异五行",
+      "独立世应不同"
+    ],
+    "evidence": [
+      "CASE-FU",
+      "REF-W",
+      "POLICY"
+    ]
+  },
+  {
+    "id": "qian-youhun",
+    "baseCode": "000101",
+    "movingPositions": [],
+    "tags": [
+      "静卦",
+      "游魂"
+    ],
+    "evidence": [
+      "TEXT-PALACE",
+      "REF-W"
+    ]
+  },
+  {
+    "id": "qian-guihun",
+    "baseCode": "111101",
+    "movingPositions": [],
+    "tags": [
+      "静卦",
+      "归魂"
+    ],
+    "evidence": [
+      "TEXT-PALACE",
+      "REF-W"
+    ]
+  },
+  {
+    "id": "kan-youhun",
+    "baseCode": "101000",
+    "movingPositions": [],
+    "tags": [
+      "静卦",
+      "游魂"
+    ],
+    "evidence": [
+      "TEXT-PALACE",
+      "REF-W"
+    ]
+  },
+  {
+    "id": "kan-guihun",
+    "baseCode": "010000",
+    "movingPositions": [],
+    "tags": [
+      "静卦",
+      "归魂"
+    ],
+    "evidence": [
+      "TEXT-PALACE",
+      "REF-W"
+    ]
+  },
+  {
+    "id": "gen-youhun",
+    "baseCode": "110011",
+    "movingPositions": [],
+    "tags": [
+      "静卦",
+      "游魂"
+    ],
+    "evidence": [
+      "TEXT-PALACE",
+      "REF-W"
+    ]
+  },
+  {
+    "id": "gen-guihun",
+    "baseCode": "001011",
+    "movingPositions": [],
+    "tags": [
+      "静卦",
+      "归魂"
+    ],
+    "evidence": [
+      "TEXT-PALACE",
+      "REF-W"
+    ]
+  },
+  {
+    "id": "zhen-youhun",
+    "baseCode": "011110",
+    "movingPositions": [],
+    "tags": [
+      "静卦",
+      "游魂"
+    ],
+    "evidence": [
+      "TEXT-PALACE",
+      "REF-W"
+    ]
+  },
+  {
+    "id": "zhen-guihun",
+    "baseCode": "100110",
+    "movingPositions": [],
+    "tags": [
+      "静卦",
+      "归魂"
+    ],
+    "evidence": [
+      "TEXT-PALACE",
+      "REF-W"
+    ]
+  },
+  {
+    "id": "xun-youhun",
+    "baseCode": "100001",
+    "movingPositions": [],
+    "tags": [
+      "静卦",
+      "游魂"
+    ],
+    "evidence": [
+      "TEXT-PALACE",
+      "REF-W"
+    ]
+  },
+  {
+    "id": "xun-guihun",
+    "baseCode": "011001",
+    "movingPositions": [],
+    "tags": [
+      "静卦",
+      "归魂"
+    ],
+    "evidence": [
+      "TEXT-PALACE",
+      "REF-W"
+    ]
+  },
+  {
+    "id": "li-youhun",
+    "baseCode": "010111",
+    "movingPositions": [],
+    "tags": [
+      "静卦",
+      "游魂"
+    ],
+    "evidence": [
+      "TEXT-PALACE",
+      "REF-W"
+    ]
+  },
+  {
+    "id": "li-guihun",
+    "baseCode": "101111",
+    "movingPositions": [],
+    "tags": [
+      "静卦",
+      "归魂"
+    ],
+    "evidence": [
+      "TEXT-PALACE",
+      "REF-W"
+    ]
+  },
+  {
+    "id": "kun-youhun",
+    "baseCode": "111010",
+    "movingPositions": [],
+    "tags": [
+      "静卦",
+      "游魂"
+    ],
+    "evidence": [
+      "TEXT-PALACE",
+      "REF-W"
+    ]
+  },
+  {
+    "id": "kun-guihun",
+    "baseCode": "000010",
+    "movingPositions": [],
+    "tags": [
+      "静卦",
+      "归魂"
+    ],
+    "evidence": [
+      "TEXT-PALACE",
+      "REF-W"
+    ]
+  },
+  {
+    "id": "dui-youhun",
+    "baseCode": "001100",
+    "movingPositions": [],
+    "tags": [
+      "静卦",
+      "游魂"
+    ],
+    "evidence": [
+      "TEXT-PALACE",
+      "REF-W"
+    ]
+  },
+  {
+    "id": "dui-guihun",
+    "baseCode": "110100",
+    "movingPositions": [],
+    "tags": [
+      "静卦",
+      "归魂"
+    ],
+    "evidence": [
+      "TEXT-PALACE",
+      "REF-W"
+    ]
+  }
+]

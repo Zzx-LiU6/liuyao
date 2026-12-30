@@ -1,0 +1,9 @@
+{
+  "name": "tyme4ts",
+  "version": "1.5.7",
+  "license": "MIT",
+  "source": "https://registry.npmjs.org/tyme4ts/-/tyme4ts-1.5.7.tgz",
+  "integrity": "sha512-RxE+CNQ1pRPqisAu3RuElzMNrlWY2jOtWmlYD9hwnpTUqrB7RAc2NEXWmruL9CcstqmOpsEeTJajd4vfZOqYGw==",
+  "file": "dist/lib/index.mjs",
+  "sha256": "2846ea952c4a51f4b02aabcd8d371c66e2af57b5ed0a0f6a0f7aba8ad81a43c3"
+}
