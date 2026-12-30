@@ -214,7 +214,7 @@ function captureCastingTime() {
 
 function describeCastingTime(startedAt, legacySavedAt) {
     if (typeof startedAt?.iso === 'string' && Number.isInteger(startedAt.utcOffsetMinutes)) {
-        const { iso, utcOffsetMinutes, timeZone } = startedAt;
+        const { iso, utcOffsetMinutes } = startedAt;
         const timestamp = Date.parse(iso);
         if (Number.isFinite(timestamp) && new Date(timestamp).toISOString() === iso &&
             Math.abs(utcOffsetMinutes) < 24 * 60) {
@@ -224,9 +224,8 @@ function describeCastingTime(startedAt, legacySavedAt) {
                 const offset = Math.abs(utcOffsetMinutes);
                 const hours = String(Math.floor(offset / 60)).padStart(2, '0');
                 const minutes = String(offset % 60).padStart(2, '0');
-                const zone = typeof timeZone === 'string' && timeZone ? `${timeZone}，` : '';
                 const localText = local.toISOString().split('.')[0].replace('T', ' ');
-                return `起卦时间：${localText}（${zone}UTC${utcOffsetMinutes < 0 ? '-' : '+'}${hours}:${minutes}）`;
+                return `起卦时间：${localText}（UTC${utcOffsetMinutes < 0 ? '-' : '+'}${hours}:${minutes}）`;
             }
         }
     }

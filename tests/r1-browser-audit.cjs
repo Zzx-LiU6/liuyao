@@ -807,7 +807,7 @@ async function run() {
         await test('BUG-08 新格式在异地恢复后仍显示起卦时区与跨日日期', async page => {
             await go(page);
             await openRecord(page);
-            const displayed = '起卦时间：2025-01-01 17:00:00（America/Los_Angeles，UTC-08:00）';
+            const displayed = '起卦时间：2025-01-01 17:00:00（UTC-08:00）';
             assert.equal(await text(page, '#resultTime'), displayed);
             await mockClipboard(page, 'primary');
             await copy(page);
